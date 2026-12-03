@@ -1,0 +1,59 @@
+/* anatomy page layout (moved out of the original inline <style>) */
+.stage-head { position: absolute; top: 74px; left: 22px; z-index: 10; max-width: 340px; padding: 18px 20px; }
+.chapters { position: absolute; top: 74px; right: 22px; z-index: 10; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.chapters .seg { flex-direction: column; align-items: stretch; border-radius: 16px; padding: 5px; }
+.chapters .seg button { text-align: left; border-radius: 11px; padding: 8px 14px; }
+.morph-panel { position: absolute; left: 22px; bottom: 96px; z-index: 11; width: 296px; padding: 18px; }
+@media (max-width: 760px) {
+  .stage-head { max-width: calc(100vw - 44px); }
+  .chapters { display: none; }
+  .morph-panel { width: calc(100vw - 44px); bottom: 88px; }
+  .info-panel { display: none; }
+}
+.info-panel { position: absolute; top: 74px; right: 22px; margin-top: 0; }
+.chapters + .info-panel { top: 74px; }
+.chaptersWrap { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; position: absolute; top: 74px; right: 22px; z-index: 10; }
+#infoPanel { top: auto; position: static; }
+.viewbtns { display: flex; gap: 8px; }
+.dock-wrap { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 12; display: flex; justify-content: center; }
+@media (max-width: 760px) { .morph-panel { position: static; width: auto; margin: 0 16px 12px; } }
+#webglFail { display: none; position: absolute; inset: 0; z-index: 30; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--bg0); }
+.morph-panel h3 { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.morph-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.morph-row input { flex: 1; }
+.morph-readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; margin-top: 14px; }
+.morph-readout div { background: rgba(255,255,255,.03); padding: 8px 10px; }
+.morph-readout .n { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.morph-readout .k { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); }
+.morph-note { font-size: 11.5px; color: var(--fg-3); margin: 10px 0 0; line-height: 1.5; }
+
+/* site integration: keep the 3D shell under the shared nav, hide footer chrome */
+body.app-page { overflow: hidden; }
+.app .concept-chip { margin-top: 10px; }
+/* left column: intro + morph panel stack without overlapping */
+.leftStack { position: absolute; top: 74px; left: 22px; bottom: 100px; z-index: 11; width: 320px;
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.leftStack > .win { pointer-events: auto; position: static; width: auto; max-width: none; min-height: 0; }
+.leftStack .stage-head { flex: none; padding: 0; }
+.leftStack .morph-panel { flex: 0 1 auto; padding: 0; }
+.leftStack .morph-panel .win-body { max-height: none; overflow-y: auto; }
+.leftStack .morph-panel:not(.collapsed) { display: flex; flex-direction: column; }
+.leftStack .morph-panel .win-body { flex: 1 1 auto; }
+.bar-title { font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: var(--fg-2); }
+#infoWindow .win-body { max-height: max(150px, calc(100vh - 600px)); }
+#stowPanel .win-body { max-height: max(120px, calc(100vh - 640px)); }
+.dock { gap: 8px; padding: 10px 14px; }
+.dock .btn { padding: 7px 13px; font-size: 12.5px; }
+.dock .scrub { min-width: 0; flex: 0 0 210px; }
+@media (max-width: 1100px) { .leftStack { width: 290px; } }
+@media (max-width: 760px) {
+  .chaptersWrap { display: none; }
+  .leftStack { top: 64px; left: 10px; right: 10px; width: auto; bottom: auto; max-height: calc(100vh - 290px); }
+  .leftStack .stage-head h1 { font-size: 18px !important; }
+  .dock { max-width: calc(100vw - 20px); padding: 8px 10px; gap: 6px; }
+  .dock .btn { padding: 6px 11px; font-size: 12px; }
+  .dock .scrub { flex: 1 1 100%; order: -1; }
+  #btnPanels { display: none; }
+}
+.leftStack .morph-panel { margin: 0; }
+#infoPanel { width: auto; padding: 8px 2px 0; }

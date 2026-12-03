@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEADY · Student Research Concept: Morphing-Wing VTOL UAV</title>
+<meta name="description" content="STEADY is a student-led engineering research concept at Metea Valley High School exploring a morphing-wing VTOL UAV for search-and-rescue support. Explore the engineering log, the 3D concept model, the flight-lab simulation and the funding proposals.">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STEADY · Student Research Concept: Morphing-Wing VTOL UAV">
+<meta property="og:description" content="STEADY is a student-led engineering research concept at Metea Valley High School exploring a morphing-wing VTOL UAV for search-and-rescue support. Explore the engineering log, the 3D concept model, the flight-lab simulation and the funding proposals.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/site.css">
+
+</head>
+<body class="">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="wordmark" href="index.html" aria-current="page" aria-label="STEADY home">
+    <svg class="logo-mark lg-nav" width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="lg-arm"><path d="M32 32 L18 18" class="lg-stroke"/><circle cx="14.5" cy="14.5" r="6.5" class="lg-rotor lg-r1"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 18" class="lg-stroke"/><circle cx="49.5" cy="14.5" r="6.5" class="lg-rotor lg-r2"/></g>
+      <g class="lg-arm"><path d="M32 32 L18 46" class="lg-stroke"/><circle cx="14.5" cy="49.5" r="6.5" class="lg-rotor lg-r3"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 46" class="lg-stroke"/><circle cx="49.5" cy="49.5" r="6.5" class="lg-rotor lg-r4"/></g>
+      <path d="M32 24.5 L39.5 32 L32 39.5 L24.5 32 Z" class="lg-stroke lg-core"/>
+    </svg>
+    STEADY
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="research.html">Research</a>
+    <a href="log.html">Engineering log</a>
+    <a href="anatomy.html">Anatomy</a>
+    <a href="flight.html">Flight lab</a>
+    <a href="proposals.html" class="tab-new">Proposals</a>
+  </nav>
+  <div class="right">
+    <span class="status-pill">Research concept · V3.0</span><a class="btn primary small hide-sm" href="proposals.html">Funding proposals</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Primary (mobile)">
+  <a href="index.html" aria-current="page">Home <span>Overview</span></a>
+  <a href="research.html">Research <span>Question &amp; method</span></a>
+  <a href="log.html">Engineering log <span>7 concepts · 9 whiteboards</span></a>
+  <a href="anatomy.html">Anatomy <span>3D concept model</span></a>
+  <a href="flight.html">Flight lab <span>Simulation</span></a>
+  <a href="proposals.html">Proposals <span>Funding · budget · timeline</span></a>
+</nav>
+
+<!-- ================= BOOT LOADER ================= -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-inner">
+    <svg class="logo-mark lg-boot" width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="lg-arm"><path d="M32 32 L18 18" class="lg-stroke"/><circle cx="14.5" cy="14.5" r="6.5" class="lg-rotor lg-r1"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 18" class="lg-stroke"/><circle cx="49.5" cy="14.5" r="6.5" class="lg-rotor lg-r2"/></g>
+      <g class="lg-arm"><path d="M32 32 L18 46" class="lg-stroke"/><circle cx="14.5" cy="49.5" r="6.5" class="lg-rotor lg-r3"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 46" class="lg-stroke"/><circle cx="49.5" cy="49.5" r="6.5" class="lg-rotor lg-r4"/></g>
+      <path d="M32 24.5 L39.5 32 L32 39.5 L24.5 32 Z" class="lg-stroke lg-core"/>
+    </svg>
+    <div class="boot-word">STEADY</div>
+    <div class="boot-bar"><span></span></div>
+    <div class="boot-sub">loading concept model</div>
+  </div>
+</div>
+
+<main id="main">
+<!-- ================= HERO ================= -->
+<section class="hero" aria-labelledby="heroTitle">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <canvas id="streaks" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+
+  <div class="action-block glass">
+    <div class="eyebrow" style="margin-bottom:14px;">Student engineering research · Metea Valley High School</div>
+    <h1 class="display serif" id="heroTitle">Holds still.<br>Moves <span style="color:var(--blue-hi)">when it matters.</span></h1>
+    <p class="body" style="max-width:56ch;margin:18px auto 0;">
+      STEADY is a student-led research concept exploring a <b>morphing-wing VTOL UAV</b> for
+      search-and-rescue support: one that could fold into a pack-able slab and carry a single
+      <b>emergency-ration pack</b>. It is not a certified or operational rescue aircraft.
+    </p>
+    <div class="status-strip">
+      <span class="chip-static"><span class="dot" aria-hidden="true"></span>Status: <b>student research concept / prototype in development</b></span>
+      <span class="chip-static warn"><span class="dot" aria-hidden="true"></span>Materials target: <b>approx. $600–$700</b> · not raised</span>
+    </div>
+    <div class="action-cards">
+      <a class="acard" href="log.html">
+        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></span>
+        <span class="t">Engineering log</span>
+        <span class="d">Seven concepts, scored. Every whiteboard and schematic.</span>
+      </a>
+      <a class="acard" href="anatomy.html">
+        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg></span>
+        <span class="t">Exploded anatomy</span>
+        <span class="d">The 3D concept model: fold the wings, open the bays, bend the camber.</span>
+      </a>
+      <a class="acard" href="flight.html">
+        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5a2.2 2.2 0 0 0-3.1-3.1L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5-.3.4-.2.9 0 1.3L7 12l-2 2H3l-1 1 3 2 2 3 1-1v-2l2-2 3.9 3.3c.4.3.9.3 1.3 0 .4-.2.6-.6.5-1.1z"/></svg></span>
+        <span class="t">Flight lab</span>
+        <span class="d">An in-browser simulation of the concept. Not test data.</span>
+      </a>
+      <a class="acard" href="proposals.html">
+        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+        <span class="t">Proposals</span>
+        <span class="d">Funding opportunities, the $650 budget and the timeline.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PURPOSE ================= -->
+<section class="land-section" id="purpose">
+  <div class="reveal center">
+    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Purpose<span class="spectrum" aria-hidden="true"></span></div>
+    <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">The first hour of a rescue decides everything.</h2>
+    <p class="body" style="max-width:66ch;margin:18px auto 0;">
+      When roads flood or ridgelines collapse, the fastest route to a survivor can be straight up,
+      then straight out. Our mission statement, from the team whiteboard: <b>a search and rescue drone
+      with morphing wings for stability, VTOL and thrust-vectoring stability systems, and a dynamic
+      autonomous system, built for life-saving payload delivery.</b> The concept airframe is sized
+      around a <b>556&nbsp;mm morphing wing</b> and folds into a <b>400 × 300&nbsp;mm slab</b>.
+      The part we can actually test this season is narrower. It is on the <a href="research.html">Research page</a>.
+    </p>
+  </div>
+  <div class="duo reveal">
+    <div class="fire-panel glass-sm">
+      <canvas id="fireCanvas" aria-label="Illustrative 3D render: the STEADY concept model hovering over a forest fire line"></canvas>
+      <div class="panel-tag">Concept render · illustrative scene</div>
+    </div>
+    <div class="fire-copy">
+      <h3 class="h3">What it would carry, and why</h3>
+      <p class="body" style="font-size:14.5px;">
+        The concept belly bay holds <b>one mission payload</b>: an emergency-ration pack in a
+        66 × 96 × 39&nbsp;mm tray, about 247&nbsp;cm³. There is no catch-all cargo bay and no wasted volume.
+        The airframe is sized around the one payload it is meant for. Bay geometry is a design target, not a tested system.
+      </p>
+      <div class="kv"><span class="k">Concept ration bay</span><span class="v mono">247 cm³</span></div>
+      <div class="kv"><span class="k">Bay doors</span><span class="v mono">split, hinged (concept)</span></div>
+      <div class="kv" style="border-bottom:none;"><span class="k">Build status</span><span class="v mono">prototype in development</span></div>
+    </div>
+  </div>
+  <div class="stat-row reveal" role="list" aria-label="Concept design targets">
+    <div class="stat" role="listitem"><div class="n">556<small>mm</small></div><div class="k">Deployed span · target</div></div>
+    <div class="stat" role="listitem"><div class="n">400×300</div><div class="k">Stowed slab · mm</div></div>
+    <div class="stat" role="listitem"><div class="n">66×96×39</div><div class="k">Ration bay · mm</div></div>
+    <div class="stat" role="listitem"><div class="n">447<small>mm</small></div><div class="k">Rotor envelope · target</div></div>
+  </div>
+</section>
+
+<!-- ================= ORIGINS ================= -->
+<section class="land-section" id="origins">
+  <div class="reveal center">
+    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Origins<span class="spectrum" aria-hidden="true"></span></div>
+    <h2 class="h2 serif" style="margin:12px auto 0;max-width:26ch;">Scored out of seven research concepts.</h2>
+    <p class="body" style="max-width:62ch;margin:18px auto 0;">
+      STEADY comes from our ISEF engineering log. A <a href="log.html#first-round">first-round brainstorm</a> scored five
+      aerospace and thermal problem statements; the full log widened that to seven, each scored out of 100 to find an unsolved niche. The strongest feed the airframe,
+      and the gaps those concepts left (no redundancy, sensor lag, untested hardware) became our design brief.
+    </p>
+  </div>
+  <div class="duo reveal">
+    <div class="fire-copy">
+      <h3 class="h3">How the airframe earned its shape</h3>
+      <p class="body" style="font-size:14.5px;">
+        Every assembly traces to a scored concept. The morphing wing builds on adaptive compliant
+        mechanisms (96), a lattice that bends camber with no flap gaps. Stability builds on autonomous
+        quadcopter control (94) and Skyprobe thrust vectoring (93). Navigation thinking comes from the
+        EGA-AI forest brief (86). The full reasoning is in the <a href="log.html">engineering log</a>.
+      </p>
+      <div class="kv"><span class="k">Adaptive compliant mechanisms</span><span class="v mono">96</span></div>
+      <div class="kv"><span class="k">Autonomous quadcopter control</span><span class="v mono">94</span></div>
+      <div class="kv" style="border-bottom:none;"><span class="k">Thrust vectoring · forest navigation</span><span class="v mono">93 · 86</span></div>
+    </div>
+    <div class="fire-panel glass-sm">
+      <canvas id="originsCanvas" aria-label="3D render: the STEADY concept model slowly exploding and reassembling"></canvas>
+      <div class="panel-tag">Concept model · part by part</div>
+    </div>
+  </div>
+  <div class="grid3 reveal">
+    <div class="glass-sm" style="padding:20px;">
+      <h3 class="h3" style="margin-bottom:8px;">Morphing wings</h3>
+      <p class="body" style="font-size:14px;margin:0;">A compliant lattice bends the camber smoothly instead of using hinged flaps, so there are no gaps. Our opening: beat the sensor-to-actuator lag that risks catastrophic shear.</p>
+    </div>
+    <div class="glass-sm" style="padding:20px;">
+      <h3 class="h3" style="margin-bottom:8px;">Redundant autonomy</h3>
+      <p class="body" style="font-size:14px;margin:0;">A dynamic PID with duplicated sensing and a failsafe mode, evaluated by injecting sensor faults. The concepts we built on had no redundancy.</p>
+    </div>
+    <div class="glass-sm" style="padding:20px;">
+      <h3 class="h3" style="margin-bottom:8px;">Cooling, still open</h3>
+      <p class="body" style="font-size:14px;margin:0;">Heat from motors and avionics is an unresolved issue. The concept model shows a fractal-channel plate as one candidate; fire-insulating material is another.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STATUS ================= -->
+<section class="land-section" id="status">
+  <div class="reveal center">
+    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Where we stand<span class="spectrum" aria-hidden="true"></span></div>
+    <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">An honest snapshot of the project.</h2>
+  </div>
+  <div class="duo reveal" style="align-items:start;">
+    <div class="card">
+      <div class="k">Project status</div>
+      <div class="kv"><span class="k">Stage</span><span class="v">Research concept / prototype in development</span></div>
+      <div class="kv"><span class="k">Materials estimate</span><span class="v">$650 (range $600–$700)</span></div>
+      <div class="kv"><span class="k">Funds raised</span><span class="v">$0, not raised</span></div>
+      <div class="kv"><span class="k">Applications</span><span class="v">None submitted</span></div>
+      <div class="kv"><span class="k">Testing approach</span><span class="v">Controlled, fixture-based, school-supervised</span></div>
+      <div class="kv"><span class="k">Faculty sponsor</span><span class="v">Ms. Mezo, teacher at Metea Valley High School</span></div>
+      <p style="margin-top:14px;font-size:13px;color:var(--fg-3);">No outdoor or free-flight testing happens without explicit school approval, qualified supervision and applicable regulatory review.</p>
+    </div>
+    <div>
+      <div class="card" style="padding:20px;">
+        <div class="k">Next funding dates</div>
+        <div class="deadline-list" id="nextDeadlines">
+          <p style="font-size:14px;">See the <a href="proposals.html#opportunities">funding opportunities</a> for current deadlines.</p>
+        </div>
+        <p style="margin-top:14px;font-size:12.5px;color:var(--fg-3);">Last reviewed: December 3, 2026 · Verify before applying. Dates are subject to organizer confirmation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPLORE ================= -->
+<section class="land-section" id="explore">
+  <div class="reveal center">
+    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Explore<span class="spectrum" aria-hidden="true"></span></div>
+    <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">One concept. Six ways in.</h2>
+  </div>
+  <div class="explore-grid reveal">
+    <a class="explore-card" href="research.html">
+      <span class="k">Research</span><span class="t">Question, hypothesis &amp; method</span>
+      <span class="d">The testable question, the fixed-configuration baseline, variables, outcomes, limitations, and our safety approach.</span>
+      <span class="go">Read the research plan →</span>
+    </a>
+    <a class="explore-card" href="log.html">
+      <span class="k">Engineering log</span><span class="t">Seven concepts, nine whiteboards</span>
+      <span class="d">The full ISEF concept evaluation: approach, schematics, pluses, minuses, our opening and every whiteboard photo.</span>
+      <span class="go">Open the log →</span>
+    </a>
+    <a class="explore-card" href="anatomy.html">
+      <span class="k">System concept</span><span class="t">Exploded anatomy</span>
+      <span class="d">A 35-part 3D concept model: fold-for-stow, payload doors, avionics bay, and a morphing NACA-2412 wing with live camber.</span>
+      <span class="go">Open the 3D model →</span>
+    </a>
+    <a class="explore-card" href="anatomy.html#morph">
+      <span class="k">System concept</span><span class="t">Morphing wing</span>
+      <span class="d">Drag the camber from −4% to +6% on a NACA-2412 section and watch the thin-airfoil estimates respond.</span>
+      <span class="go">Bend the wing →</span>
+    </a>
+    <a class="explore-card" href="flight.html">
+      <span class="k">Simulation</span><span class="t">Flight lab</span>
+      <span class="d">An in-browser simulation of the concept: take off, patrol, land, with synthesized motor audio. Illustrative only, not flight-test data.</span>
+      <span class="go">Launch the simulation →</span>
+    </a>
+    <a class="explore-card feature" href="proposals.html">
+      <span class="k">Proposals · new</span><span class="t">Funding &amp; school process</span>
+      <span class="d">Open, upcoming and closed grants with exact conditions, the $650 budget, the timeline, and a checklist for Ms. Mezo.</span>
+      <span class="go">View proposals →</span>
+    </a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>
+      <b>STEADY</b> is a student-led engineering research concept at Metea Valley High School exploring a morphing-wing UAV for search-and-rescue support. It is not a certified or operational rescue aircraft.<br>
+      Faculty sponsor: Ms. Mezo, teacher at Metea Valley High School. Contact the faculty sponsor through Metea Valley High School.<br>
+      <span class="rv">Last reviewed: December 3, 2026 · Verify before applying</span>
+    </div>
+    <nav aria-label="Footer">
+      <a href="research.html">Research</a>
+      <a href="log.html">Engineering log</a>
+      <a href="anatomy.html">Anatomy</a>
+      <a href="flight.html">Flight lab</a>
+      <a href="proposals.html">Proposals</a>
+      <a href="docs/steady-concept-evaluation.pdf">Concept evaluation (PDF)</a>
+      <a href="docs/isef-research-brainstorming.pdf">First-round brainstorm (PDF)</a>
+    </nav>
+    <div>All grant applications and school approvals remain the responsibility of the relevant students, teacher and school. No grant is guaranteed. No application has been submitted and no award has been received. 3D renders are conceptual; dimensions are design targets.</div>
+  </div>
+</footer>
+
+<div id="errTrap" role="alert"></div>
+
+<script src="assets/js/site.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/drone.js"></script>
+<script src="assets/js/home.js"></script>
+<script src="assets/js/infographics.js"></script>
+<script src="assets/js/streaks.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/home-deadlines.js"></script>
+</body>
+</html>

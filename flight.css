@@ -1,0 +1,65 @@
+/* flight page layout (moved out of the original inline <style>) */
+.app.fly { background: linear-gradient(180deg, #0a1420 0%, #0d1a2b 34%, #101c2c 60%, #0b1118 100%); }
+.app.fly::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(58% 46% at 68% 18%, rgba(100,181,255,.14), transparent 70%),
+              radial-gradient(42% 34% at 22% 78%, rgba(10,132,255,.07), transparent 70%); }
+.fly-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.fly-canvas:active { cursor: grabbing; }
+
+.stage-head { position: absolute; top: 74px; left: 22px; z-index: 10; max-width: 320px; padding: 18px 20px; }
+
+.hud { position: absolute; top: 74px; right: 22px; z-index: 10; width: 232px; padding: 16px 16px 14px; }
+.hud-readouts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+.hud-readouts > div { background: rgba(255,255,255,.03); padding: 9px 11px; }
+.hud-readouts .n { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg); }
+.hud-readouts .k { font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); margin-top: 1px; }
+.thr-wrap { margin-top: 12px; }
+.thr-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,.09); overflow: hidden; }
+.thr-fill { height: 100%; width: 0%; border-radius: 3px; background: linear-gradient(90deg, var(--blue-deep), var(--blue-hi)); transition: width .12s linear; }
+.thr-lbl { display: flex; justify-content: space-between; font-size: 9.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); margin-bottom: 6px; }
+.hud-keys { margin-top: 12px; font-size: 11px; color: var(--fg-3); line-height: 1.7; }
+.hud-keys b { color: var(--fg-2); font-weight: 600; }
+
+.dock-wrap { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 12; display: flex; justify-content: center; }
+.fly-tools { position: absolute; bottom: 84px; left: 22px; z-index: 11; }
+
+.touchpad { position: absolute; right: 22px; bottom: 84px; z-index: 11; display: none;
+  grid-template-columns: repeat(3, 54px); grid-auto-rows: 54px; gap: 8px; padding: 12px; border-radius: 18px; }
+.touchpad button { font-size: 15px; border-radius: 12px; color: var(--fg-2); }
+.touchpad button:active { background: rgba(10,132,255,.35); color: var(--fg); }
+.tp-up { grid-column: 2; } .tp-left { grid-column: 1; grid-row: 2; } .tp-fwd { grid-column: 2; grid-row: 2; }
+.tp-right { grid-column: 3; grid-row: 2; } .tp-down { grid-column: 2; grid-row: 3; }
+@media (pointer: coarse) { .touchpad { display: grid; } .hud-keys { display: none; } }
+@media (max-width: 760px) {
+  .stage-head { max-width: calc(100vw - 44px); }
+  .hud { width: 200px; right: 16px; }
+  .stage-head { left: 16px; }
+  .fly-tools { left: 16px; }
+  .dock-wrap { bottom: 12px; }
+}
+#webglFail { display: none; position: absolute; inset: 0; z-index: 30; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--bg0); }
+.mode-chip { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-2); }
+.mode-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-hi); box-shadow: 0 0 10px rgba(100,181,255,.8); animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* site integration: keep the 3D shell under the shared nav, hide footer chrome */
+body.app-page { overflow: hidden; }
+.app .concept-chip { margin-top: 10px; }
+.nav .right .seg { margin-right: 4px; }
+@media (max-width: 520px) { .nav .right .seg button { padding: 6px 10px; } }
+.hud-readouts { padding: 0; }
+@media (max-width: 760px) {
+  .stage-head { top: 64px; left: 10px; right: 10px; max-width: none; padding: 12px 14px; }
+  .stage-head .panel-sub { display: none; }
+  .stage-head h1 { font-size: 17px !important; }
+  .stage-head .eyebrow { margin-bottom: 4px !important; }
+  .hud { top: 236px; right: 10px; width: 164px; padding: 10px; }
+  .hud-readouts .n { font-size: 14px; }
+  .hud-readouts > div { padding: 7px 9px; }
+  .hud .hud-keys:last-of-type { display: none; }
+  .fly-tools { left: 10px; bottom: 74px; }
+  .fly-tools .btn { padding: 6px 12px; font-size: 12.5px; }
+  .dock-wrap .dock { padding: 8px 12px; }
+  .dock-wrap .dock span { font-size: 10px !important; }
+  .touchpad { right: 10px; bottom: 74px; grid-template-columns: repeat(3, 46px); grid-auto-rows: 46px; padding: 8px; }
+}
