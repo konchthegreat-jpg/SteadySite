@@ -1,0 +1,370 @@
+---
+title: STEADY · Engineering log: seven concepts, nine whiteboards
+description: The STEADY ISEF engineering log. The first-round brainstorm, then seven aerospace, thermal and control concepts scored out of 100, with approach, schematics, pluses, minuses and our opening, how they combine into the VTOL rescue UAV, and every team whiteboard.
+active: log
+nav_right: <span class="status-pill">ISEF engineering log</span><a class="btn primary small hide-sm" href="docs/steady-concept-evaluation.pdf">Download PDF</a>
+---
+<main id="main" class="page">
+  <section class="page-hero">
+    <div class="eyebrow">ISEF research proposal · engineering log · November 2026</div>
+    <h1 class="display">Seven ideas, scored.<br>One airframe kept.</h1>
+    <p class="lead">
+      We started from five aerospace and thermodynamic problem statements, widened it to seven, and gave each a
+      <b>selection score out of 100</b>. For every concept we logged their approach, how it actually works, what they left
+      unsolved, and the opening we could take. The strongest openings became the <b>VTOL rescue UAV</b>.
+    </p>
+    <div class="meta-row">
+      <a class="btn small" href="docs/steady-concept-evaluation.pdf">Concept evaluation · 38-page PDF</a>
+      <a class="btn small" href="docs/isef-research-brainstorming.pdf">First-round brainstorm · 12-page PDF</a>
+    </div>
+    <nav class="log-index" aria-label="Concepts in this log">
+      <a href="#first-round"><b>R1</b>First-round brainstorm</a><a href="#concept-01"><b>60</b>Active Flow Control</a><a href="#concept-02"><b>85</b>Electromagnetic Transmission</a><a href="#concept-03"><b>47</b>Fractal Heat Exchanger</a><a href="#concept-04"><b>93</b>Skyprobe Thrust Vectoring</a><a href="#concept-05"><b>96</b>Adaptive Compliant Mechanisms</a><a href="#concept-06"><b>94</b>Autonomous Quadcopter Control</a><a href="#concept-07"><b>86</b>EGA-AI Forest Navigation</a><a href="#project"><b>→</b>Our project</a><a href="#whiteboards"><b>9</b>Whiteboards</a>
+    </nav>
+  </section>
+
+  <section class="section" id="first-round">
+    <div class="section-head">
+      <div class="num">ROUND 1 · BRAINSTORM</div>
+      <div>
+        <h2 class="h2">Where it started: five problem statements</h2>
+        <p>Our first ISEF deck, “Systematic Concept Evaluation &amp; Final Topic Synthesis”, scored five aerospace and thermodynamic problem statements to find a high-impact, unsolved niche. Each got an edge, a friction and a niche we could own.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="bars" role="list" aria-label="First-round scores, out of 100"><div class="bar-row muted" role="listitem"><span class="lbl">01 · Active Flow Control<small>Transonic shock mitigation via dynamic wing surfaces.</small></span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="val">60</span></div><div class="bar-row muted" role="listitem"><span class="lbl">02 · Electromagnetic Transmission<small>Contactless kinetic transfer targeting turbofan engines.</small></span><span class="bar-track"><span class="bar-fill" style="width:85%"></span></span><span class="val">85</span></div><div class="bar-row muted" role="listitem"><span class="lbl">03 · Fractal Heat Exchangers<small>Maximizing surface area for data centers and EV batteries.</small></span><span class="bar-track"><span class="bar-fill" style="width:47%"></span></span><span class="val">47</span></div><div class="bar-row" role="listitem"><span class="lbl">04 · Skyprobe: Thrust Vectoring<small>Stabilized UAVs for contact-based civil infrastructure inspection.</small></span><span class="bar-track"><span class="bar-fill" style="width:93%"></span></span><span class="val">93</span></div><div class="bar-row" role="listitem"><span class="lbl">05 · Adaptive Compliant Mechanisms<small>Force management and structural longevity in morphing wings.</small></span><span class="bar-track"><span class="bar-fill" style="width:96%"></span></span><span class="val">96</span></div></div>
+      <div class="part-label">The niche we saw in each</div>
+      <ul class="callouts" style="gap:10px;"><li><span class="cn" aria-hidden="true">1</span><span><b>Active Flow Control</b>Current designs lack fail-safes; we can engineer safety redundancies for failure situations.</span></li><li><span class="cn" aria-hidden="true">2</span><span><b>Electromagnetic Transmission</b>Heat destroys the efficiency; heat-resistant magnetics and an active liquid cooling loop.</span></li><li><span class="cn" aria-hidden="true">3</span><span><b>Fractal Heat Exchangers</b>Too specialized to build, but proves that simulating optimized designs is a strong validation tool.</span></li><li><span class="cn" aria-hidden="true">4</span><span><b>Skyprobe: Thrust Vectoring</b>Current models lack positional redundancy; a dynamic PID loop can compensate for contact forces.</span></li><li><span class="cn" aria-hidden="true">5</span><span><b>Adaptive Compliant Mechanisms</b>The structure relies on instant sensor feedback; focus on erasing processing latency.</span></li></ul>
+      <div class="part-label">Final research commitment</div>
+      <div class="card" style="padding:26px;">
+        <div class="k">The VTOL Rescue UAV</div>
+        <div class="grid2" style="margin-top:6px;">
+          <div><h3 class="h3">Morphing wings</h3><p>Adaptive structures for multi-phase flight efficiency.</p></div>
+          <div><h3 class="h3">Fractally cooled avionics</h3><p>Managing thermal loads from intense processing requirements.</p></div>
+          <div><h3 class="h3">Thrust vectoring</h3><p>Dynamic positioning for absolute contact stability.</p></div>
+          <div><h3 class="h3">Autonomous fail-safes</h3><p>Wide antenna networks taking control upon signal disengagement.</p></div>
+        </div>
+        <p style="margin-top:16px;font-size:13.5px;color:var(--fg-3);">A synthesis of concepts 03, 04 and 05 into one problem statement targeting next-generation search and rescue. The full log below added concepts 06 and 07 and later moved cooling from a feature to an open issue.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ranking">
+    <div class="section-head">
+      <div class="num">ROUND 2 · RANKING</div>
+      <div>
+        <h2 class="h2">Seven concepts, ranked</h2>
+        <p>Seven of eight idea slots are logged. Bright bars feed or inform the VTOL design; the dim bar was ruled out of scope.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="bars" role="list" aria-label="Selection scores, out of 100"><div class="bar-row" role="listitem"><span class="lbl"><a href="#concept-05">05 · Adaptive Compliant Mechanisms</a><small>Feeds VTOL: morphing wings</small></span><span class="bar-track"><span class="bar-fill" style="width:96%"></span></span><span class="val">96</span></div><div class="bar-row" role="listitem"><span class="lbl"><a href="#concept-06">06 · Autonomous Quadcopter Control</a><small>Informs VTOL: control and redundancy</small></span><span class="bar-track"><span class="bar-fill" style="width:94%"></span></span><span class="val">94</span></div><div class="bar-row" role="listitem"><span class="lbl"><a href="#concept-04">04 · Skyprobe Thrust Vectoring</a><small>Feeds VTOL: thrust vectoring</small></span><span class="bar-track"><span class="bar-fill" style="width:93%"></span></span><span class="val">93</span></div><div class="bar-row" role="listitem"><span class="lbl"><a href="#concept-07">07 · EGA-AI Forest Navigation</a><small>Informs VTOL: autonomous navigation</small></span><span class="bar-track"><span class="bar-fill" style="width:86%"></span></span><span class="val">86</span></div><div class="bar-row muted" role="listitem"><span class="lbl"><a href="#concept-02">02 · Electromagnetic Transmission</a><small>Not in VTOL scope</small></span><span class="bar-track"><span class="bar-fill" style="width:85%"></span></span><span class="val">85</span></div><div class="bar-row muted" role="listitem"><span class="lbl"><a href="#concept-01">01 · Active Flow Control</a><small>Informs VTOL: fail-safe thinking</small></span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="val">60</span></div><div class="bar-row" role="listitem"><span class="lbl"><a href="#concept-03">03 · Fractal Heat Exchanger</a><small>Candidate answer to VTOL cooling</small></span><span class="bar-track"><span class="bar-fill" style="width:47%"></span></span><span class="val">47</span></div></div>
+      <div class="grid3c" style="margin-top:22px;">
+        <div class="card"><div class="k">Objective 1</div><h3 class="h3">Score each idea</h3><p>Give every idea we like a selection score out of 100.</p></div>
+        <div class="card"><div class="k">Objective 2</div><h3 class="h3">Research similar problems</h3><p>Study the fields where existing projects left problems unaddressed.</p></div>
+        <div class="card"><div class="k">Objective 3</div><h3 class="h3">Find a niche</h3><p>Choose one unsolved problem statement we can address.</p></div>
+      </div>
+    </div>
+  </section>
+
+<article class="concept" id="concept-01" aria-labelledby="c01-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 01</div>
+<h2 id="c01-title">Active Flow Control</h2>
+<p class="problem"><b>Problem they address.</b> Near the speed of sound, shock waves form over the wing, adding drag and tearing the airflow away from the surface.</p>
+<span class="tag-vtol out">Informs VTOL: fail-safe thinking</span>
+</div><div class="ring" style="--v:60" role="img" aria-label="Selection score 60 out of 100"><span>60<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">“Breathing” wing</h3><p>Sucks air through the surface to fix local air pressure.</p></div>
+<div class="card"><h3 class="h3">Treadmill wing</h3><p>A moving surface that drags the air along at the right speed.</p></div>
+<div class="card"><h3 class="h3">Electric wing</h3><p>Ionic control: zaps the air so it stays close to the wing.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>Near the speed of sound, air over the wing goes supersonic, then slams back through a shock wave that wastes energy as drag. These devices add a little energy at the surface so the air stays attached.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>Actuators energize the boundary layer, the thin air film touching the wing. Suction removes slow air, a moving wall feeds it momentum, and a plasma actuator creates an “ionic wind”. Results are judged with CFD and wind-tunnel drag and buffet data.</p></div>
+<div class="card"><div class="k">Applications</div><p>High-speed (transonic) flight, where small efficiency gains matter most.</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-01.jpg" data-alt="Schematic of Active Flow Control with numbered callouts" data-caption="Concept 01 · schematic, not to scale" aria-label="Enlarge: Concept 01 · schematic, not to scale"><img src="img/log/schematic-01.jpg" alt="Schematic of Active Flow Control with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 01 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>“Breathing” suction</b>Pulls slow surface air through a slot to steady the pressure.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>Treadmill surface</b>A moving belt feeds momentum into the boundary layer.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Electric (plasma)</b>Ionized air makes a small “ionic wind” along the surface.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>Weaken the shock so the air stays attached to the wing.</div><div class="lim"><b>LIMIT</b>Ionic wind adds only a few m/s; transonic flow is roughly 250 m/s.</div></div>
+<p class="bg-ref">Background: <a href="https://www.emerald.com/insight/content/doi/10.1108/09615530410532240/full/html" target="_blank" rel="noopener noreferrer">Numerical study of active shock control for transonic aerodynamics</a></p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>Seems like a good idea at high speeds.</li><li>A novel solution that, although complicated, sounds plausible.</li><li>Low-profile and simple (the electric wing).</li><li>Aims to improve flight efficiency through plausible methods.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>Net benefit unclear: does the power cost more than it saves? Extra drag?</li><li>Needs a lot of power, possibly more than is available at transonic speed.</li><li>Unknown how it works at low speeds.</li><li>Seems high-risk, impractical and too heavy.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>No safeguards for failure situations.</p><div class="k2">What we can solve</div><p>Add safeguards for failure scenarios.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Do not ignore safety when presenting novel ideas.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-01.jpeg" data-alt="Team whiteboard photo: Active flow control for transonic shock mitigation" data-caption="Log 01 · whiteboard" aria-label="Enlarge: Log 01 · whiteboard"><img src="img/log/whiteboard-01.jpeg" alt="Team whiteboard photo: Active flow control for transonic shock mitigation" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><span>Log 01 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (Active flow control for transonic shock mitigation). Select the photo to enlarge it.</p></div>
+</article><article class="concept" id="concept-02" aria-labelledby="c02-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 02</div>
+<h2 id="c02-title">Electromagnetic Transmission</h2>
+<p class="problem"><b>Problem they address.</b> Mechanical energy lost to friction, wear and tear in power transmission, and the heat that wear creates.</p>
+<span class="tag-vtol out">Not in VTOL scope</span>
+</div><div class="ring" style="--v:85" role="img" aria-label="Selection score 85 out of 100"><span>85<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">Halbach arrays</h3><p>Magnets stronger on one side, to cut friction using magnetic fields.</p></div>
+<div class="card"><h3 class="h3">Laminated silicon cores</h3><p>Thin insulated layers that limit wasted energy in the core.</p></div>
+<div class="card"><h3 class="h3">AFEMGT</h3><p>Axial-flux electromagnetic generator: contactless transmission and electric generation.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>Instead of metal gears grinding together, rotating magnets pass torque across an air gap. A Halbach array turns each magnet 90° from its neighbour, so the field is strong on one side and nearly cancels on the other.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>Torque is modelled with finite-element magnetics, and laminated silicon-steel cores cut eddy-current loss. Key variables: magnet grade, pole count and gap width. Neodymium magnets weaken when hot, which is the weak point.</p></div>
+<div class="card"><div class="k">Applications</div><p>Anything with a turbofan engine, such as planes and turbines (scope still to be confirmed).</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-02.jpg" data-alt="Schematic of Electromagnetic Transmission with numbered callouts" data-caption="Concept 02 · schematic, not to scale" aria-label="Enlarge: Concept 02 · schematic, not to scale"><img src="img/log/schematic-02.jpg" alt="Schematic of Electromagnetic Transmission with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 02 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>Halbach array</b>Each magnet is turned 90° from the last, steering flux to one side.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>Working side</b>The concentrated field pushes and pulls on the facing rotor.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Air-gap coupling</b>Driver and driven rotors turn together without touching.</span></li>
+<li><span class="cn r" aria-hidden="true">4</span><span><b>Weak point: heat</b>Engine heat can demagnetize the magnets and cut efficiency.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>No contact, no wear.</div><div class="lim"><b>LIMIT</b>Heat weakens the magnets.</div></div>
+<p class="bg-ref">Background: <a href="https://labs.utdallas.edu/epl/files/2021/09/Axial-Halbach-IEMDC-2015.pdf" target="_blank" rel="noopener noreferrer">Axial Halbach, IEMDC 2015</a></p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>A novel and practical design for low-speed applications.</li><li>Helps combat mechanical losses.</li><li>Less maintenance.</li><li>Thermal wear reduced by minimizing friction.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>Engine heat demagnetizes the magnets and cuts efficiency; only partly addressed.</li><li>Added complexity and a catastrophic failure point.</li><li>More complex maintenance, and power needed to keep it running.</li><li>Cannot go mainstream as designed.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>The heating issue is only partially addressed.</p><div class="k2">What we can solve</div><p>Suggest heat-resistant magnets and a cooling loop for high-speed applications.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Apply our solutions to the flaws we find in their solutions.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-02.jpeg" data-alt="Team whiteboard photo: Electromagnetic transmission with Halbach arrays" data-caption="Log 02 · whiteboard" aria-label="Enlarge: Log 02 · whiteboard"><img src="img/log/whiteboard-02.jpeg" alt="Team whiteboard photo: Electromagnetic transmission with Halbach arrays" width="2000" height="1301" loading="lazy" decoding="async"></button><figcaption><span>Log 02 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (Electromagnetic transmission with Halbach arrays). Select the photo to enlarge it.</p></div>
+</article><article class="concept" id="concept-03" aria-labelledby="c03-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 03</div>
+<h2 id="c03-title">Fractal Heat Exchanger</h2>
+<p class="problem"><b>Problem they address.</b> Maximizing heat exchange within the same volume, using mathematically optimized fractal geometry.</p>
+<span class="tag-vtol">Candidate answer to VTOL cooling</span>
+</div><div class="ring" style="--v:47" role="img" aria-label="Selection score 47 out of 100"><span>47<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">Fractal-shaped exchanger</h3><p>Branching channels that maximize perimeter and surface area.</p></div>
+<div class="card"><h3 class="h3">Mathematical optimization</h3><p>Branch sizes and layout set by maths, not trial and error.</p></div>
+<div class="card"><h3 class="h3">Sub-branches</h3><p>Smaller branches reduce thermal boundary-layer inefficiency.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>A heat exchanger moves heat from a hot wall into flowing coolant, so more wall area means more heat removed. A fractal design splits one channel into branches again and again, packing a huge wall area into a small volume.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>Branch sizes follow scaling rules such as Murray’s law (parent diameter cubed equals the sum of the daughter diameters cubed), then CFD heat-transfer simulation checks the result. More branching also means more pressure drop.</p></div>
+<div class="card"><div class="k">Applications</div><p>AI data centers, liquid cooling, EV batteries, HVAC and industrial heat recovery.</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-03.jpg" data-alt="Schematic of Fractal Heat Exchanger with numbered callouts" data-caption="Concept 03 · schematic, not to scale" aria-label="Enlarge: Concept 03 · schematic, not to scale"><img src="img/log/schematic-03.jpg" alt="Schematic of Fractal Heat Exchanger with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 03 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>Single inlet</b>Coolant enters through one trunk channel.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>Repeated splitting</b>1, 2, 4, then 8 channels, each thinner than the last.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Heat transfer</b>Thin branches keep the boundary layer thin, so heat crosses the wall faster.</span></li>
+<li><span class="cn r" aria-hidden="true">4</span><span><b>Trade-off</b>More friction and pressure drop; clogs are hard to find and purge.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>Huge wall area in a small volume, with a thinner boundary layer.</div><div class="lim"><b>LIMIT</b>More friction and pressure drop, harder to purge clogs.</div></div>
+<p class="bg-ref">Background: <a href="https://www.gwern.net/doc/cs/hardware/1997-bejan.pdf" target="_blank" rel="noopener noreferrer">Bejan (1997), constructal-theory work on tree-shaped flow networks</a></p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>A cool idea that uses mathematically optimized designs to maximize heat exchange.</li><li>Really good simulation.</li><li>Wide range of applications, from data centers to EV batteries.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>More friction and pressure, and lower energy efficiency.</li><li>Increased complexity.</li><li>Clogs are harder to find and purge.</li><li>Real-life application is hard to justify; never shown as a working product.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>No working real-life product has been demonstrated.</p><div class="k2">What we can solve</div><p>Not applicable: we are not specialized in heat applications.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Validate real-world application: simulate with software to demonstrate practical effects.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-03.jpeg" data-alt="Team whiteboard photo: Fractal-based heat exchanger" data-caption="Log 03 · whiteboard" aria-label="Enlarge: Log 03 · whiteboard"><img src="img/log/whiteboard-03.jpeg" alt="Team whiteboard photo: Fractal-based heat exchanger" width="2000" height="1319" loading="lazy" decoding="async"></button><figcaption><span>Log 03 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (Fractal-based heat exchanger). Select the photo to enlarge it.</p></div>
+</article><article class="concept" id="concept-04" aria-labelledby="c04-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 04</div>
+<h2 id="c04-title">Skyprobe Thrust Vectoring</h2>
+<p class="problem"><b>Problem they address.</b> Using novel systems to keep the drone stable, so inspection readings are as accurate as possible.</p>
+<span class="tag-vtol">Feeds VTOL: thrust vectoring</span>
+</div><div class="ring" style="--v:93" role="img" aria-label="Selection score 93 out of 100"><span>93<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">Thrust-vectoring system</h3><p>Servo-controlled propellers that dynamically change angle.</p></div>
+<div class="card"><h3 class="h3">Feedforward PID control</h3><p>A loop that corrects error and anticipates the thrust needed.</p></div>
+<div class="card"><h3 class="h3">Optical flow + laser altimetry</h3><p>Sensors for motion and distance; stability comes from control.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>A normal drone just hovers, but touching a structure pushes it around and spoils readings. Skyprobe tilts its propellers so part of the thrust presses the probe against the surface, holding it steady for the reading.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>A PID loop combines present error, accumulated error and rate of change; feedforward adds the thrust it already knows it needs. Optical flow tracks drift, laser altimetry measures distance. Tested by logging position drift and contact force.</p></div>
+<div class="card"><div class="k">Applications</div><p>Search and rescue, scientific research, civil infrastructure and ship building.</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-04.jpg" data-alt="Schematic of Skyprobe Thrust Vectoring with numbered callouts" data-caption="Concept 04 · schematic, not to scale" aria-label="Enlarge: Concept 04 · schematic, not to scale"><img src="img/log/schematic-04.jpg" alt="Schematic of Skyprobe Thrust Vectoring with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 04 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>Tilting rotors</b>Servos vector the thrust: part lifts, part pushes forward.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>Contact force</b>The forward push presses the probe onto the surface.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Sensing</b>Optical flow and a laser altimeter report drift and distance.</span></li>
+<li><span class="cn r" aria-hidden="true">!</span><span><b>Failure mode</b>A malfunctioning PID loop can send the drone into the structure.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>Hold the probe still against the structure for an accurate reading.</div><div class="lim"><b>LIMIT</b>Feedback: position and contact force; a bad loop can crash into the wall.</div></div>
+<p class="bg-ref">Background: <a href="https://pureportal.strath.ac.uk/en/studentTheses/unmanned-aerial-vehicles-for-contact-based-inspection/" target="_blank" rel="noopener noreferrer">UAVs for contact based inspection</a>; <a href="https://mdpi.com/2504-446X/7/9/551" target="_blank" rel="noopener noreferrer">Multirotor with thrust vectoring device</a></p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>A good, novel way to stabilize.</li><li>Good sensing parameters improve detection accuracy during motion.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>Contact force: their approach does not account for it when touching the sample.</li><li>The sensor can get clogged.</li><li>A malfunctioning PID loop.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>Contact force is not accounted for.</p><div class="k2">What we can solve</div><p>Add redundancy to combat failures, and optimize accuracy in contact by altering thrust vectoring and the PID loop.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Optimize position tracking with a dynamic PID loop system and redundancy.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-04.jpeg" data-alt="Team whiteboard photo: Skyprobe thrust-vectoring UAV" data-caption="Log 04 · whiteboard" aria-label="Enlarge: Log 04 · whiteboard"><img src="img/log/whiteboard-04.jpeg" alt="Team whiteboard photo: Skyprobe thrust-vectoring UAV" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><span>Log 04 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (Skyprobe thrust-vectoring UAV). Select the photo to enlarge it.</p></div>
+</article><article class="concept" id="concept-05" aria-labelledby="c05-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 05</div>
+<h2 id="c05-title">Adaptive Compliant Mechanisms</h2>
+<p class="problem"><b>Problem they address.</b> Optimizing morphing-wing design so structural integrity is prioritized while still achieving the desired result.</p>
+<span class="tag-vtol">Feeds VTOL: morphing wings</span>
+</div><div class="ring" style="--v:96" role="img" aria-label="Selection score 96 out of 100"><span>96<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">Sensor-driven morphing</h3><p>Sensors continually adapt the wing, reducing surface irregularities.</p></div>
+<div class="card"><h3 class="h3">Lattice + actuation points</h3><p>Pressure points adjust the airfoil camber to optimize airflow.</p></div>
+<div class="card"><h3 class="h3">Force management</h3><p>Reduces structural instability and keeps the flow smooth.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>A normal wing changes shape with hinged flaps, which leave gaps that disturb the airflow. A morphing wing bends smoothly instead: a flexible lattice inside is pushed at chosen points to change the camber, guided by sensors.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>“Compliant” means the cells flex and store energy instead of rotating on hinges. The lattice is stiff along the load path and flexible in the morphing direction. The sensor-to-actuator delay must stay shorter than the loads change.</p></div>
+<div class="card"><div class="k">Applications</div><p>UAVs, gliders and airplanes.</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-05.jpg" data-alt="Schematic of Adaptive Compliant Mechanisms with numbered callouts" data-caption="Concept 05 · schematic, not to scale" aria-label="Enlarge: Concept 05 · schematic, not to scale"><img src="img/log/schematic-05.jpg" alt="Schematic of Adaptive Compliant Mechanisms with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 05 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>Compliant lattice</b>A network of flexible cells replaces hinged flaps.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>Actuation points</b>Pressure pushes chosen cells to bend the camber.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Sensors</b>Read the airflow so the controller can adapt in real time.</span></li>
+<li><span class="cn r" aria-hidden="true">4</span><span><b>Latency</b>Lag between sensing and response risks catastrophic shear.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>Bend the camber smoothly, with no flap gaps.</div><div class="lim"><b>LIMIT</b>Latency risk: the response must beat the load changes.</div></div>
+<p class="bg-ref">Background: <a href="https://cba.mit.edu/docs/papers/19.03.MADCAT.pdf" target="_blank" rel="noopener noreferrer">NASA and MIT MADCAT lattice wing</a>; <a href="https://deepai.org/publication/autonomous-material-composite-morphing-wing" target="_blank" rel="noopener noreferrer">Autonomous Material Composite Morphing Wing</a></p><p class="bg-ref">Try it: the <a href="anatomy.html#morph">morphing-wing panel</a> on the 3D concept model bends a NACA-2412 section live.</p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>Solves a real-world morphing-wing problem using a lattice and sensors.</li><li>Allows smooth airflow in many different conditions.</li><li>Helps optimize drag and turbulent situations.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>Potential lag from sensing data to response, with potential for catastrophic shear.</li><li>Heavy reliance on sensors that need fast processing.</li><li>More complexity than a traditional design.</li><li>Structurally less stable than a fixed wing.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>Sensor lag can lead to catastrophic shear.</p><div class="k2">What we can solve</div><p>Optimize sensors with a fast response time.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Reliance on a dynamic design: optimization and tuning.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-05.jpeg" data-alt="Team whiteboard photo: Adaptive compliant mechanisms for morphing wings" data-caption="Log 05 · whiteboard" aria-label="Enlarge: Log 05 · whiteboard"><img src="img/log/whiteboard-05.jpeg" alt="Team whiteboard photo: Adaptive compliant mechanisms for morphing wings" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><span>Log 05 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (Adaptive compliant mechanisms for morphing wings). Select the photo to enlarge it.</p></div>
+</article><article class="concept" id="concept-06" aria-labelledby="c06-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 06</div>
+<h2 id="c06-title">Autonomous Quadcopter Control</h2>
+<p class="problem"><b>Problem they address.</b> Traditional motor control does not account well for six degrees of freedom, so four controllers are tested for the most stable one.</p>
+<span class="tag-vtol">Informs VTOL: control and redundancy</span>
+</div><div class="ring" style="--v:94" role="img" aria-label="Selection score 94 out of 100"><span>94<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">Two independent loops</h3><p>One loop positions, the other holds the hover.</p></div>
+<div class="card"><h3 class="h3">Four controllers compared</h3><p>PD, PID, backstepping and sliding-mode.</p></div>
+<div class="card"><h3 class="h3">Flight stability tests</h3><p>Judged against one clear stability metric.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>A quadcopter moves in six degrees of freedom (three of position, three of rotation) but has only four motor inputs. It must tilt to move sideways, so control splits into an outer position loop and an inner hover loop.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>PD reacts to error and its rate. PID adds an integral term to remove offset. Backstepping builds the law from a stability proof. Sliding-mode resists disturbance but can chatter.</p></div>
+<div class="card"><div class="k">Applications</div><p>Delivery, search and rescue, unpredictable settings.</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-06.jpg" data-alt="Schematic of Autonomous Quadcopter Control with numbered callouts" data-caption="Concept 06 · schematic, not to scale" aria-label="Enlarge: Concept 06 · schematic, not to scale"><img src="img/log/schematic-06.jpg" alt="Schematic of Autonomous Quadcopter Control with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 06 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>Position loop</b>Decides where to go and how far to tilt to get there.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>Hover loop</b>Holds attitude and altitude by setting motor speeds.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Four controllers</b>The same loops, with different control laws swapped in and compared.</span></li>
+<li><span class="cn r" aria-hidden="true">!</span><span><b>The gap</b>Heavy sensor reliance, and no hardware tests of the autonomous system.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>Judged on one metric: stability under test.</div><div class="lim"><b>LIMIT</b>One sensor path: no redundancy.</div></div>
+<p class="bg-ref">Background: <a href="https://www.mdpi.com/2076-3417/12/18/9254" target="_blank" rel="noopener noreferrer">Quadcopter controller comparison, MDPI Applied Sciences</a></p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>A clear metric to evaluate the systems.</li><li>Novel for stability problems.</li><li>Includes flight stability tests.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>No redundancy.</li><li>Too little testing of the autonomous system.</li><li>Relies heavily on sensors.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>The topic was not addressed through hardware tests.</p><div class="k2">What we can solve</div><p>Add redundancy, and test the autonomous system far more.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Clear, measurable real-world metrics, tested in the real world.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-06.jpeg" data-alt="Team whiteboard photo: Autonomous quadcopter control" data-caption="Log 06 · whiteboard" aria-label="Enlarge: Log 06 · whiteboard"><img src="img/log/whiteboard-06.jpeg" alt="Team whiteboard photo: Autonomous quadcopter control" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><span>Log 06 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (Autonomous quadcopter control). Select the photo to enlarge it.</p></div>
+</article><article class="concept" id="concept-07" aria-labelledby="c07-title">
+<div class="concept-head"><div>
+<div class="eyebrow">Concept 07</div>
+<h2 id="c07-title">EGA-AI Forest Navigation</h2>
+<p class="problem"><b>Problem they address.</b> A more in-depth analysis of obstacles in forests, and adaptability to environments the drone has never seen.</p>
+<span class="tag-vtol">Informs VTOL: autonomous navigation</span>
+</div><div class="ring" style="--v:86" role="img" aria-label="Selection score 86 out of 100"><span>86<small>/ 100</small></span></div></div>
+<div class="part-label">Part A · Their approach</div><div class="approach">
+<div class="card"><h3 class="h3">Onboard AI</h3><p>Real-time 3D forest data, on the drone.</p></div>
+<div class="card"><h3 class="h3">CNN obstacle detection</h3><p>A network picks out trunks and branches.</p></div>
+<div class="card"><h3 class="h3">3D Gaussian splatting</h3><p>The scene becomes a cloud of soft 3D blobs.</p></div>
+</div><div class="explain">
+<div class="card"><div class="k">How it actually works</div><p>A forest is cluttered and never the same twice. The camera feeds a convolutional neural network that finds obstacles, while a Gaussian splat map gives the drone a fast 3D picture of the space to plan a path through.</p></div>
+<div class="card"><div class="k">Under the hood</div><p>Each Gaussian is a 3D blob with position, size, orientation, colour and opacity, tuned until renders match camera images. Recent forest-flight research trains and tests navigation in splat scenes.</p></div>
+<div class="card"><div class="k">Applications</div><p>Forest search and rescue, unfamiliar terrain.</p></div>
+</div>
+<div class="part-label">Part B · How it works</div><div class="howgrid">
+<figure class="figure "><button class="zoom" type="button" data-full="img/log/schematic-07.jpg" data-alt="Schematic of EGA-AI Forest Navigation with numbered callouts" data-caption="Concept 07 · schematic, not to scale" aria-label="Enlarge: Concept 07 · schematic, not to scale"><img src="img/log/schematic-07.jpg" alt="Schematic of EGA-AI Forest Navigation with numbered callouts" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Concept 07 · schematic, not to scale</span></figcaption></figure>
+<div><ul class="callouts">
+<li><span class="cn" aria-hidden="true">1</span><span><b>Drone and camera</b>The view cone is what the camera sees ahead.</span></li>
+<li><span class="cn" aria-hidden="true">2</span><span><b>CNN detection</b>Dashed boxes mark obstacles the network found.</span></li>
+<li><span class="cn" aria-hidden="true">3</span><span><b>Gaussian splat map</b>Soft blobs model the 3D space between obstacles.</span></li>
+<li><span class="cn" aria-hidden="true">4</span><span><b>Evasive path</b>The planner threads the drone between detections.</span></li>
+</ul><div class="goal-limit">
+<div><b>GOAL</b>Sense, detect, map and evade in real time.</div><div class="lim"><b>LIMIT</b>Good lighting only; drone stability not addressed.</div></div>
+<p class="bg-ref">Background: <a href="https://arxiv.org/abs/2602.07101" target="_blank" rel="noopener noreferrer">Forest UAV navigation with Gaussian splatting</a></p></div></div>
+<div class="part-label">Assessment</div><div class="assess">
+<div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>More accurate than normal cameras.</li><li>Can save human lives.</li><li>Novel approach.</li></ul></div>
+<div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>Hard to maneuver in low light.</li><li>Risk of falling objects.</li><li>Minimal stability.</li><li>Accuracy is hard to guarantee.</li></ul></div>
+<div class="card opening"><div class="k">Our opening</div><div class="k2">The gap they left</div><p>Drone stability is not addressed, and it only works in good lighting.</p><div class="k2">What we can solve</div><p>Add a strong light, stabilize the airframe, and evade obstacles in real time.</p></div>
+</div>
+<div class="takeaway"><b>KEY TAKEAWAY</b>Train, test and optimize until no oversight remains.</div>
+<div class="wb-row"><figure class="figure "><button class="zoom" type="button" data-full="img/log/whiteboard-07.jpeg" data-alt="Team whiteboard photo: EGA-AI forest navigation" data-caption="Log 07 · whiteboard" aria-label="Enlarge: Log 07 · whiteboard"><img src="img/log/whiteboard-07.jpeg" alt="Team whiteboard photo: EGA-AI forest navigation" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><span>Log 07 · whiteboard</span></figcaption></figure><p>Source material: the team whiteboard for this concept (EGA-AI forest navigation). Select the photo to enlarge it.</p></div>
+</article>
+
+  <section class="section" id="project">
+    <div class="section-head">
+      <div class="num">OUR PROJECT</div>
+      <div>
+        <h2 class="h2">The VTOL rescue UAV</h2>
+        <p>A search and rescue drone with morphing wings for stability, VTOL and thrust-vectoring stability systems, and a dynamic autonomous system, built for life-saving payload delivery.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="grid4">
+        <div class="card"><div class="k">Builds on 05</div><h3 class="h3">Morphing wings</h3><p>Shape the wing in flight to stay stable.</p></div>
+        <div class="card"><div class="k">Builds on 04</div><h3 class="h3">VTOL + thrust vectoring</h3><p>Take off and land anywhere, then steer by tilting thrust.</p></div>
+        <div class="card"><div class="k">Builds on 06 · 07</div><h3 class="h3">Dynamic autonomy</h3><p>Redundant sensing and a failsafe mode.</p></div>
+        <div class="card"><div class="k">The mission</div><h3 class="h3">Payload delivery</h3><p>Get supplies to people faster and cheaper than typical search and rescue.</p></div>
+      </div>
+
+      <div class="part-label">Three views of the airframe</div>
+      <figure class="figure "><button class="zoom" type="button" data-full="img/log/three-views.jpg" data-alt="Side, front and top views of the airframe, redrawn from the team sketch: 1 propellers, 2 payload, 3 brain, 4 pressure sensors" data-caption="Redrawn from the team sketch, not to scale" aria-label="Enlarge: Redrawn from the team sketch, not to scale"><img src="img/log/three-views.jpg" alt="Side, front and top views of the airframe, redrawn from the team sketch: 1 propellers, 2 payload, 3 brain, 4 pressure sensors" width="1920" height="1080" loading="lazy" decoding="async"></button><figcaption><span>Redrawn from the team sketch, not to scale</span></figcaption></figure>
+      <ul class="callouts" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+        <li><span class="cn" aria-hidden="true">1</span><span><b>Propellers</b>Drawn as ringed circles.</span></li>
+        <li><span class="cn" aria-hidden="true">2</span><span><b>Payload</b>The plus mark under the body.</span></li>
+        <li><span class="cn" aria-hidden="true">3</span><span><b>Brain</b>The box behind the nose.</span></li>
+        <li><span class="cn" aria-hidden="true">4</span><span><b>Pressure sensors</b>Dots along the wings.</span></li>
+      </ul>
+
+      <div class="part-label">How the concepts come together</div>
+      <div class="arch" role="img" aria-label="Architecture: concepts 05, 04, 06 and 07 feed the systems morphing wings, thrust vectoring and dynamic autonomy, which serve the payload-delivery mission. Cooling and communication are open issues.">
+        <div class="col"><h4>Scored concepts</h4>
+          <div class="node"><span class="sc">96</span><b>05 · Compliant mechanisms</b>Lattice wing</div>
+          <div class="node"><span class="sc">93</span><b>04 · Skyprobe</b>Thrust vectoring</div>
+          <div class="node"><span class="sc">94</span><b>06 · Quadcopter control</b>PID loops</div>
+          <div class="node"><span class="sc">86</span><b>07 · EGA-AI</b>Navigation</div>
+        </div>
+        <div class="link"><svg viewBox="0 0 40 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 7h36M30 1l6 6-6 6"/></svg></div>
+        <div class="col"><h4>STEADY systems</h4>
+          <div class="node core"><b>Morphing wings</b>Fast sensors, low lag</div>
+          <div class="node core"><b>VTOL + vectoring</b>Contact-aware PID</div>
+          <div class="node core"><b>Dynamic autonomy</b>Redundancy + failsafe</div>
+          <div class="node open"><b>Open: cooling · comms</b>Fractal plate? Wide antenna?</div>
+        </div>
+        <div class="link"><svg viewBox="0 0 40 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 7h36M30 1l6 6-6 6"/></svg></div>
+        <div class="col"><h4>Mission</h4>
+          <div class="node mission"><b>Life-saving payload delivery</b>Faster and cheaper than typical search and rescue</div>
+        </div>
+      </div>
+      <p style="margin-top:10px;font-size:12.5px;color:var(--fg-3);">The architecture is our proposal, not final.</p>
+
+      <div class="part-label">Pluses, minuses and open issues</div>
+      <div class="assess">
+        <div class="card"><div class="k" style="color:var(--ok)">Pluses</div><ul class="pm plus"><li>Combines a large number of features.</li><li>Efficient payload delivery in emergencies.</li><li>Redundancy and a failsafe autonomous mode.</li><li>Stability.</li><li>Theoretically a more efficient operating range.</li><li>Cheaper and quicker than typical search and rescue.</li></ul></div>
+        <div class="card"><div class="k" style="color:var(--risk)">Minuses</div><ul class="pm minus"><li>Really complex.</li><li>Risk in unprecedented environments.</li><li>Cooling is unresolved; fire-insulating material is one idea.</li><li>Dependent on software.</li></ul></div>
+        <div class="card opening"><div class="k">Open issues</div><div class="k2">Cooling</div><p>Heat from motors and avionics, possibly near fire. Options: fractal heat exchanger, fire-insulating material.</p><div class="k2">Communication</div><p>Keeping a link to the controller, with a wide antenna on failsafe.</p></div>
+      </div>
+      <div class="notice" style="margin-top:14px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><b>Next:</b> the narrowed, testable version of this project, with variables, method and safety gates, is on the <a href="research.html">Research page</a>. The airframe itself can be explored part by part in the <a href="anatomy.html">3D concept model</a>.</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="whiteboards">
+    <div class="section-head">
+      <div class="num">SOURCE MATERIAL</div>
+      <div>
+        <h2 class="h2">Every whiteboard</h2>
+        <p>The nine team whiteboard sessions behind this log, unedited. Select any photo to enlarge it.</p>
+      </div>
+    </div>
+    <div class="section-body" style="margin-left:0;">
+      <div class="gallery"><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-01.jpeg" data-alt="Team whiteboard photo: Active flow control for transonic shock mitigation" data-caption="Log 01 · Active flow control for transonic shock mitigation" aria-label="Enlarge: Log 01"><img src="img/log/whiteboard-01.jpeg" alt="Team whiteboard photo: Active flow control for transonic shock mitigation" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 01</b><span>Active flow control for transonic shock mitigation</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-02.jpeg" data-alt="Team whiteboard photo: Electromagnetic transmission with Halbach arrays" data-caption="Log 02 · Electromagnetic transmission with Halbach arrays" aria-label="Enlarge: Log 02"><img src="img/log/whiteboard-02.jpeg" alt="Team whiteboard photo: Electromagnetic transmission with Halbach arrays" width="2000" height="1301" loading="lazy" decoding="async"></button><figcaption><b>Log 02</b><span>Electromagnetic transmission with Halbach arrays</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-03.jpeg" data-alt="Team whiteboard photo: Fractal-based heat exchanger" data-caption="Log 03 · Fractal-based heat exchanger" aria-label="Enlarge: Log 03"><img src="img/log/whiteboard-03.jpeg" alt="Team whiteboard photo: Fractal-based heat exchanger" width="2000" height="1319" loading="lazy" decoding="async"></button><figcaption><b>Log 03</b><span>Fractal-based heat exchanger</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-04.jpeg" data-alt="Team whiteboard photo: Skyprobe thrust-vectoring UAV" data-caption="Log 04 · Skyprobe thrust-vectoring UAV" aria-label="Enlarge: Log 04"><img src="img/log/whiteboard-04.jpeg" alt="Team whiteboard photo: Skyprobe thrust-vectoring UAV" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 04</b><span>Skyprobe thrust-vectoring UAV</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-05.jpeg" data-alt="Team whiteboard photo: Adaptive compliant mechanisms for morphing wings" data-caption="Log 05 · Adaptive compliant mechanisms for morphing wings" aria-label="Enlarge: Log 05"><img src="img/log/whiteboard-05.jpeg" alt="Team whiteboard photo: Adaptive compliant mechanisms for morphing wings" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 05</b><span>Adaptive compliant mechanisms for morphing wings</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-06.jpeg" data-alt="Team whiteboard photo: Autonomous quadcopter control" data-caption="Log 06 · Autonomous quadcopter control" aria-label="Enlarge: Log 06"><img src="img/log/whiteboard-06.jpeg" alt="Team whiteboard photo: Autonomous quadcopter control" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 06</b><span>Autonomous quadcopter control</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-07.jpeg" data-alt="Team whiteboard photo: EGA-AI forest navigation" data-caption="Log 07 · EGA-AI forest navigation" aria-label="Enlarge: Log 07"><img src="img/log/whiteboard-07.jpeg" alt="Team whiteboard photo: EGA-AI forest navigation" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 07</b><span>EGA-AI forest navigation</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-08.jpeg" data-alt="Team whiteboard photo: VTOL, first draft: fractal cooling was still in scope" data-caption="Log 08 · VTOL, first draft: fractal cooling was still in scope" aria-label="Enlarge: Log 08"><img src="img/log/whiteboard-08.jpeg" alt="Team whiteboard photo: VTOL, first draft: fractal cooling was still in scope" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 08</b><span>VTOL, first draft: fractal cooling was still in scope</span></figcaption></figure><figure class="figure"><button class="zoom" type="button" data-full="img/log/whiteboard-09.jpeg" data-alt="Team whiteboard photo: VTOL, updated design: mission statement, schematics and issues" data-caption="Log 09 · VTOL, updated design: mission statement, schematics and issues" aria-label="Enlarge: Log 09"><img src="img/log/whiteboard-09.jpeg" alt="Team whiteboard photo: VTOL, updated design: mission statement, schematics and issues" width="2000" height="1500" loading="lazy" decoding="async"></button><figcaption><b>Log 09</b><span>VTOL, updated design: mission statement, schematics and issues</span></figcaption></figure></div>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEADY · Exploded Anatomy (3D concept model)</title>
+<meta name="description" content="Interactive 3D exploded view of the STEADY concept airframe: morphing NACA-2412 wing with live camber, fold-for-stow wings and sliding pods, payload doors, and the avionics bay. A concept model, not a built aircraft.">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STEADY · Exploded Anatomy (3D concept model)">
+<meta property="og:description" content="Interactive 3D exploded view of the STEADY concept airframe: morphing NACA-2412 wing with live camber, fold-for-stow wings and sliding pods, payload doors, and the avionics bay. A concept model, not a built aircraft.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/anatomy.css">
+</head>
+<body class="app-page">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="wordmark" href="index.html" aria-label="STEADY home">
+    <svg class="logo-mark lg-nav" width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="lg-arm"><path d="M32 32 L18 18" class="lg-stroke"/><circle cx="14.5" cy="14.5" r="6.5" class="lg-rotor lg-r1"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 18" class="lg-stroke"/><circle cx="49.5" cy="14.5" r="6.5" class="lg-rotor lg-r2"/></g>
+      <g class="lg-arm"><path d="M32 32 L18 46" class="lg-stroke"/><circle cx="14.5" cy="49.5" r="6.5" class="lg-rotor lg-r3"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 46" class="lg-stroke"/><circle cx="49.5" cy="49.5" r="6.5" class="lg-rotor lg-r4"/></g>
+      <path d="M32 24.5 L39.5 32 L32 39.5 L24.5 32 Z" class="lg-stroke lg-core"/>
+    </svg>
+    STEADY
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a href="research.html">Research</a>
+    <a href="log.html">Engineering log</a>
+    <a href="anatomy.html" aria-current="page">Anatomy</a>
+    <a href="flight.html">Flight lab</a>
+    <a href="proposals.html" class="tab-new">Proposals</a>
+  </nav>
+  <div class="right">
+    <span class="status-pill">Concept model · V3.0</span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Primary (mobile)">
+  <a href="index.html">Home <span>Overview</span></a>
+  <a href="research.html">Research <span>Question &amp; method</span></a>
+  <a href="log.html">Engineering log <span>7 concepts · 9 whiteboards</span></a>
+  <a href="anatomy.html" aria-current="page">Anatomy <span>3D concept model</span></a>
+  <a href="flight.html">Flight lab <span>Simulation</span></a>
+  <a href="proposals.html">Proposals <span>Funding · budget · timeline</span></a>
+</nav>
+
+<main id="main" class="app">
+  <canvas id="stageCanvas" class="stage-canvas" aria-label="Interactive 3D exploded view of the STEADY UAV. Drag to orbit, scroll to zoom, click a part to inspect." role="application" tabindex="0"></canvas>
+  <div class="stage-fade" aria-hidden="true"></div>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+
+  <div id="webglFail"><div><h2 class="h2">WebGL isn't available</h2><p class="body" style="margin-top:10px;">The exploded view needs hardware 3D. Try a recent Chrome, Edge, Firefox or Safari with hardware acceleration on.</p></div></div>
+
+  <div class="leftStack">
+  <div class="stage-head glass-sm win" id="stageHead">
+    <div class="panel-bar" data-drag="stageHead"><span class="bar-title">About this view</span><span class="pbtns"><button class="pbtn" data-collapse="stageHead" aria-label="Collapse panel">–</button><button class="pbtn" data-close="stageHead" aria-label="Hide panel">×</button></span></div>
+    <div class="win-body">
+      <div class="eyebrow" style="margin-bottom:8px;">Exploded anatomy</div>
+      <h1 class="h3" style="font-size:21px;">Assembled to disassembled</h1>
+      <p class="panel-sub" style="margin-top:6px;">Drag to orbit · scroll to zoom · click a part to inspect it. Scrub the slider to pull the airframe apart along its assembly axes.</p>
+      <span class="concept-chip">Concept model · dimensions are design targets, not a built part</span>
+    </div>
+  </div>
+
+  <div class="morph-panel glass-sm win" id="morphPanel">
+    <div class="panel-bar" data-drag="morphPanel"><span class="bar-title">Morphing wing</span><span class="pbtns"><button class="pbtn" data-collapse="morphPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="morphPanel" aria-label="Hide panel">×</button></span></div>
+    <div class="win-body">
+    <h3>Morphing wing · live camber</h3>
+    <p class="panel-sub">Compliant lattice bends the section — no flap gaps. Base profile: NACA-2412. Deflection grows outboard, like a real distributed mechanism.</p>
+    <div class="morph-row">
+      <input type="range" class="ios" id="camberRange" min="-40" max="60" value="20" step="1" aria-label="Wing camber, percent of chord">
+      <span class="mono" id="camberVal" style="color:var(--blue-hi);font-size:13px;min-width:44px;text-align:right;">+2.0%</span>
+    </div>
+    <div class="chip-row" role="group" aria-label="Camber presets">
+      <button class="chip" data-camber="-40">−4%</button>
+      <button class="chip on" data-camber="20">+2 base</button>
+      <button class="chip" data-camber="60">+6%</button>
+      <button class="chip" id="btnFocusWing">Focus wing</button>
+    </div>
+    <svg viewBox="-14 -34 130 46" style="width:100%;height:auto;margin-top:10px;" aria-hidden="true">
+      <path id="chordPath" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="0.8" stroke-dasharray="3 2.5"/>
+      <path id="camberLinePath" fill="none" stroke="#64b5ff" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <path id="airfoilPath" fill="rgba(10,132,255,.13)" stroke="#64b5ff" stroke-width="1.4"/>
+    </svg>
+    <div class="morph-readout">
+      <div><div class="n" id="clVal">0.126</div><div class="k">Cl₀ lift</div></div>
+      <div><div class="n" id="clmaxVal">1.28</div><div class="k">Cl max</div></div>
+      <div><div class="n" id="stallVal">15.1°</div><div class="k">Stall α</div></div>
+    </div>
+    <p class="morph-note">Thin-airfoil estimates: camber shifts the zero-lift line down, raising Cl₀ and stall margin — the mechanism from concept 05, minus the hinge gaps. Drag it while the wings are exploded to see both panels re-shape live.</p>
+    </div>
+  </div>
+
+  </div>
+
+  <div class="chaptersWrap">
+    <div class="seg" id="chapters" role="tablist" aria-label="Assembly chapters">
+      <button data-ch="all" class="on">Full teardown</button>
+      <button data-ch="airframe">Airframe</button>
+      <button data-ch="propulsion">Propulsion</button>
+      <button data-ch="payload">Payload</button>
+      <button data-ch="systems">Avionics</button>
+    </div>
+    <div class="glass-sm win" id="infoWindow" style="width:244px;">
+      <div class="panel-bar" data-drag="infoWindow"><span class="bar-title">Part inspector</span><span class="pbtns"><button class="pbtn" data-collapse="infoWindow" aria-label="Collapse panel">–</button><button class="pbtn" data-close="infoWindow" aria-label="Hide panel">×</button></span></div>
+      <div class="win-body" style="padding:0 14px 14px;">
+        <div class="info-panel" id="infoPanel">
+          <p class="panel-sub" id="infoEmpty" style="margin:0;">Click a part in the figure — or pick from the list below — for its role and dimensions.</p>
+          <div id="infoBody" style="display:none;">
+            <span class="grp-tag" id="infoTag">airframe</span>
+            <div class="panel-title" id="infoName" style="font-size:14px;">—</div>
+            <div class="panel-sub mono" id="infoDims">—</div>
+            <p class="desc" id="infoDesc"></p>
+            <button class="btn small" id="btnIsolate" aria-pressed="false" style="margin-top:10px;">Isolate part</button>
+          </div>
+        </div>
+        <div class="part-list" id="partList" aria-label="All parts"></div>
+      </div>
+    </div>
+  <div class="side-panel glass-sm win" id="stowPanel">
+    <div class="panel-bar" data-drag="stowPanel"><span class="bar-title">Fold for stow</span><span class="pbtns"><button class="pbtn" data-collapse="stowPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="stowPanel" aria-label="Hide panel">×</button></span></div>
+    <div class="win-body">
+    <h3 class="panel-title">Stow sequence</h3>
+    <div class="morph-row">
+      <span class="row-lbl">Wing sweep</span>
+      <input type="range" class="ios" id="sweepRange" min="0" max="1000" value="0" aria-label="Wing sweep angle">
+      <span class="mono row-val" id="sweepVal">0°</span>
+    </div>
+    <div class="morph-row">
+      <span class="row-lbl">Pod slide</span>
+      <input type="range" class="ios" id="deployRange" min="0" max="1000" value="0" aria-label="Motor pod slide">
+      <span class="mono row-val" id="deployVal">±196 mm</span>
+    </div>
+    <p class="panel-sub" style="margin-top:8px;">Wings pivot on the fuselage side and fold flat into the cassette; pods slide on their booms from the 300&nbsp;mm stowed envelope out to 447&nbsp;mm rotor width. <b>Stow runs only from the docked airframe.</b></p>
+    </div>
+  </div>
+  </div>
+
+  <div class="dock-wrap">
+    <div class="dock glass">
+      <button class="btn" id="btnAssemble" aria-pressed="false">Intact</button>
+      <button class="btn primary" id="btnExplode" aria-pressed="false">Fully exploded</button>
+      <div class="scrub">
+        <input type="range" class="ios" id="explodeRange" min="0" max="1000" value="0" aria-label="Explode progress">
+        <span class="val"><b id="explodeVal">0%</b></span>
+      </div>
+      <button class="btn" id="btnStow" aria-pressed="false">Stow</button>
+      <button class="btn" id="btnDoors" aria-pressed="false">Doors</button>
+      <button class="btn small on" id="btnLabels" aria-pressed="true">Labels</button>
+      <button class="btn small" id="btnXray" aria-pressed="false">X-ray</button>
+      <button class="btn small" id="btnPanels" aria-pressed="true" title="Restore hidden panels">Panels</button>
+      <button class="btn small primary" id="btnClean" title="Just the drone — hide all panels (Esc to exit)">Clean view</button>
+    </div>
+  </div>
+
+  <div id="cleanExit" class="glass-sm" style="display:none;"><button class="btn small" id="btnCleanExit">Show interface · Esc</button></div>
+
+  <script>
+    /* phones: start the big panels collapsed so the model stays visible */
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      ['morphPanel', 'stageHead'].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add('collapsed'); });
+    }
+  </script>
+
+  <div id="hintToast" class="glass-sm" role="status"></div>
+
+</main>
+
+
+<div id="errTrap" role="alert"></div>
+
+<script src="assets/js/site.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/drone.js"></script>
+<script src="assets/js/anatomy.js"></script>
+</body>
+</html>

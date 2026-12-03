@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEADY · Research question, method and safety</title>
+<meta name="description" content="The STEADY research plan: one testable question about redundant sensing and dynamic PID control on a morphing-wing VTOL concept, the fixed-PID baseline, variables, outcomes, limitations, a staged and supervised method, and our ISEF readiness estimate.">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:title" content="STEADY · Research question, method and safety">
+<meta property="og:description" content="The STEADY research plan: one testable question about redundant sensing and dynamic PID control on a morphing-wing VTOL concept, the fixed-PID baseline, variables, outcomes, limitations, a staged and supervised method, and our ISEF readiness estimate.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="assets/css/theme.css">
+<link rel="stylesheet" href="assets/css/site.css">
+
+</head>
+<body class="">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="nav">
+  <a class="wordmark" href="index.html" aria-label="STEADY home">
+    <svg class="logo-mark lg-nav" width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="lg-arm"><path d="M32 32 L18 18" class="lg-stroke"/><circle cx="14.5" cy="14.5" r="6.5" class="lg-rotor lg-r1"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 18" class="lg-stroke"/><circle cx="49.5" cy="14.5" r="6.5" class="lg-rotor lg-r2"/></g>
+      <g class="lg-arm"><path d="M32 32 L18 46" class="lg-stroke"/><circle cx="14.5" cy="49.5" r="6.5" class="lg-rotor lg-r3"/></g>
+      <g class="lg-arm"><path d="M32 32 L46 46" class="lg-stroke"/><circle cx="49.5" cy="49.5" r="6.5" class="lg-rotor lg-r4"/></g>
+      <path d="M32 24.5 L39.5 32 L32 39.5 L24.5 32 Z" class="lg-stroke lg-core"/>
+    </svg>
+    STEADY
+  </a>
+  <nav class="links" aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a href="research.html" aria-current="page">Research</a>
+    <a href="log.html">Engineering log</a>
+    <a href="anatomy.html">Anatomy</a>
+    <a href="flight.html">Flight lab</a>
+    <a href="proposals.html" class="tab-new">Proposals</a>
+  </nav>
+  <div class="right">
+    <span class="status-pill">Draft research plan</span><a class="btn primary small hide-sm" href="proposals.html">Funding proposals</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Primary (mobile)">
+  <a href="index.html">Home <span>Overview</span></a>
+  <a href="research.html" aria-current="page">Research <span>Question &amp; method</span></a>
+  <a href="log.html">Engineering log <span>7 concepts · 9 whiteboards</span></a>
+  <a href="anatomy.html">Anatomy <span>3D concept model</span></a>
+  <a href="flight.html">Flight lab <span>Simulation</span></a>
+  <a href="proposals.html">Proposals <span>Funding · budget · timeline</span></a>
+</nav>
+
+<main id="main" class="page">
+  <section class="page-hero">
+    <div class="eyebrow">Research plan · draft for the team to refine</div>
+    <h1 class="display">One question we can actually test.</h1>
+    <p class="lead">
+      The full STEADY concept combines four systems: morphing wings, VTOL with thrust vectoring, dynamic autonomy and payload delivery.
+      That is too much for one season. Our own ISEF readiness estimate rises from <b>66 to 82</b> when we narrow the project to
+      <b>one headline question, one subsystem at a time, every trial recorded</b>. This page is that narrowed plan.
+    </p>
+    <div class="meta-row">
+      <span class="chip-static"><span class="dot" aria-hidden="true"></span>Stage: <b>research concept / prototype in development</b></span>
+      <span class="chip-static warn"><span class="dot" aria-hidden="true"></span>No results yet · <b>nothing on this page is test data</b></span>
+    </div>
+  </section>
+
+  <section class="section" id="problem">
+    <div class="section-head">
+      <div class="num">01 · PROBLEM</div>
+      <div>
+        <h2 class="h2">The concepts we studied fail the same way.</h2>
+        <p>Across seven scored concepts in the <a href="log.html">engineering log</a>, the strongest ideas shared one gap: they assume their sensors and controllers keep working.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="grid3c">
+        <div class="card"><div class="k">Concept 05 · 96</div><h3 class="h3">Morphing wings</h3><p>Sensor-to-actuator lag can lead to catastrophic shear. The lattice only survives if the response beats the load changes.</p></div>
+        <div class="card"><div class="k">Concept 06 · 94</div><h3 class="h3">Quadcopter control</h3><p>One sensor path and no redundancy. The autonomous system was barely tested on real hardware.</p></div>
+        <div class="card"><div class="k">Concept 04 · 93</div><h3 class="h3">Thrust vectoring</h3><p>A malfunctioning PID loop can send the drone into the structure it is inspecting. Contact force is not accounted for.</p></div>
+      </div>
+      <div class="notice" style="margin-top:14px;">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <div><b>Our opening.</b> A rescue aircraft cannot assume perfect sensing. If the control system can notice a bad or late sensor and keep the airframe stable, the morphing wing and the payload mission become far less risky.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="question">
+    <div class="section-head">
+      <div class="num">02 · QUESTION</div>
+      <div>
+        <h2 class="h2">The research question</h2>
+      </div>
+    </div>
+    <div class="section-body">
+      <blockquote class="quote-block">
+        How much do redundant sensing and a dynamic PID controller improve a morphing-wing VTOL's stability when a sensor fault or delay is injected?
+        <cite>Proposed research design · engineering log, page 29</cite>
+      </blockquote>
+      <div class="grid2" style="margin-top:22px;">
+        <div class="card">
+          <div class="k">Working hypothesis · draft</div>
+          <p>Compared with a fixed PID controller, a dynamic PID controller with redundant sensing will show <b style="color:var(--fg)">lower attitude error and faster recovery</b> after an injected sensor fault or delay, under the same payload, battery, wind and path conditions.</p>
+        </div>
+        <div class="card">
+          <div class="k">Fixed-configuration baseline</div>
+          <p>The control condition is the airframe in one fixed configuration (wing shape and payload held constant) running a <b style="color:var(--fg)">fixed PID</b> controller. Every other condition is compared against this baseline, so any improvement is measured, not assumed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="variables">
+    <div class="section-head">
+      <div class="num">03 · VARIABLES</div>
+      <div>
+        <h2 class="h2">What changes, what we measure, what stays fixed</h2>
+        <p>At least ten trials per condition, so differences can be compared statistically rather than by eye.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="table-wrap">
+        <table class="vtable">
+          <tr><th scope="row">Independent</th><td>Control mode: <b style="color:var(--fg)">fixed PID</b> (baseline), <b style="color:var(--fg)">dynamic PID</b>, and <b style="color:var(--fg)">dynamic PID with redundant sensing</b>. Fault condition: none, injected sensor fault, injected sensor delay.</td></tr>
+          <tr><th scope="row">Dependent</th><td>Attitude error, recovery time after the fault, and position error.</td></tr>
+          <tr><th scope="row">Controlled</th><td>Payload, battery state, wind and flight path (or fixture motion profile), with at least ten trials per condition.</td></tr>
+          <tr><th scope="row">Outcome</th><td>A comparison of the three control modes on the same metrics, reported with spread and limits, including the result if redundancy does <b style="color:var(--fg)">not</b> help.</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="method">
+    <div class="section-head">
+      <div class="num">04 · METHOD &amp; SAFETY</div>
+      <div>
+        <h2 class="h2">Four stages, each gated</h2>
+        <p>We test one subsystem at a time and only move on when the stage before it is done and approved.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Simulate</h3><p>Model the airframe and compare fixed PID, dynamic PID and the redundant version in software.</p></div>
+        <div class="step"><div class="n">2</div><h3>Bench test</h3><p>Test sensors, servos and the wing lattice on a rig, and measure lag from sensing to response.</p><span class="gate">Teacher supervised</span></div>
+        <div class="step"><div class="n">3</div><h3>Fault trials</h3><p>Inject sensor faults on a tethered or fixture-held airframe first, and repeat each trial.</p><span class="gate">School approval required</span></div>
+        <div class="step"><div class="n">4</div><h3>Analyze</h3><p>Compare conditions statistically and report limits honestly, including null results.</p></div>
+      </div>
+      <div class="notice warn" style="margin-top:16px;">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg>
+        <div><b>Safety first.</b> No outdoor or free-flight testing happens without explicit school approval, qualified supervision and applicable regulatory review. Check the Society for Science rules for hazardous devices and complete any required SRC review before any powered test.</div>
+      </div>
+      <div class="notice" style="margin-top:10px;">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg>
+        <div><b>About the simulation on this site.</b> The <a href="flight.html">flight lab</a> is an illustrative browser simulation of the concept. It is not stage 1 of this method and it is not test data.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limitations">
+    <div class="section-head">
+      <div class="num">05 · LIMITATIONS</div>
+      <div>
+        <h2 class="h2">What this plan does not prove</h2>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="card"><h3 class="h3">Scope</h3><p>Results apply to our airframe, sensors and fault types. They do not certify the concept as a rescue aircraft.</p></div>
+        <div class="card"><h3 class="h3">Complexity</h3><p>The full concept is really complex and depends on software. Narrowing to control and sensing leaves wing morphing and payload delivery for later work.</p></div>
+        <div class="card"><h3 class="h3">Cooling is unresolved</h3><p>Heat from motors and avionics, possibly near fire, is an open issue. Options so far: a fractal heat exchanger or fire-insulating material.</p></div>
+        <div class="card"><h3 class="h3">Communication</h3><p>Keeping a link to the controller is unsolved. The idea is a wide antenna on failsafe; it is not part of this test.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="readiness">
+    <div class="section-head">
+      <div class="num">06 · ISEF READINESS</div>
+      <div>
+        <h2 class="h2">Rating the idea as an ISEF project</h2>
+        <p>Our own judgement, not an official score. Likely category: Engineering Technology (Statics and Dynamics) or Robotics and Intelligent Machines.</p>
+      </div>
+    </div>
+    <div class="section-body">
+      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:26px;">
+        <div class="ring" style="--v:66"><span>66<small>as scoped</small></span></div>
+        <svg width="40" height="14" viewBox="0 0 40 14" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--fg-3)" aria-hidden="true"><path d="M0 7h36M30 1l6 6-6 6"/></svg>
+        <div class="ring" style="--v:82"><span>82<small>if narrowed</small></span></div>
+        <p class="prose" style="margin:0;max-width:40ch;font-size:15px;">To raise the score: pick one headline question, test one subsystem at a time, and record every trial.</p>
+      </div>
+      <div class="bars" role="list" aria-label="ISEF criteria, out of 10">
+        <div class="bar-row" role="listitem"><span class="lbl">Real-world relevance<small>Life-saving payload delivery</small></span><span class="bar-track"><span class="bar-fill" style="width:90%"></span></span><span class="val">9</span></div>
+        <div class="bar-row" role="listitem"><span class="lbl">Novelty<small>Few teams combine all four features</small></span><span class="bar-track"><span class="bar-fill" style="width:80%"></span></span><span class="val">8</span></div>
+        <div class="bar-row muted" role="listitem"><span class="lbl">Measurability<small>Needs one clear stability metric</small></span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="val">6</span></div>
+        <div class="bar-row muted" role="listitem"><span class="lbl">Clarity of question<small>Four systems blur the focus</small></span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="val">5</span></div>
+        <div class="bar-row muted" role="listitem"><span class="lbl">Safety and rules<small>Flight hardware needs approvals</small></span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="val">5</span></div>
+        <div class="bar-row muted" role="listitem"><span class="lbl">Feasibility in a season<small>Complex build and software</small></span><span class="bar-track"><span class="bar-fill" style="width:40%"></span></span><span class="val">4</span></div>
+      </div>
+      <p style="margin-top:22px;font-size:14px;color:var(--fg-3);">Source: <a href="docs/steady-concept-evaluation.pdf">STEADY concept evaluation (PDF)</a>, pages 24 to 29.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>
+      <b>STEADY</b> is a student-led engineering research concept at Metea Valley High School exploring a morphing-wing UAV for search-and-rescue support. It is not a certified or operational rescue aircraft.<br>
+      Faculty sponsor: Ms. Mezo, teacher at Metea Valley High School. Contact the faculty sponsor through Metea Valley High School.<br>
+      <span class="rv">Last reviewed: December 3, 2026 · Verify before applying</span>
+    </div>
+    <nav aria-label="Footer">
+      <a href="research.html">Research</a>
+      <a href="log.html">Engineering log</a>
+      <a href="anatomy.html">Anatomy</a>
+      <a href="flight.html">Flight lab</a>
+      <a href="proposals.html">Proposals</a>
+      <a href="docs/steady-concept-evaluation.pdf">Concept evaluation (PDF)</a>
+      <a href="docs/isef-research-brainstorming.pdf">First-round brainstorm (PDF)</a>
+    </nav>
+    <div>All grant applications and school approvals remain the responsibility of the relevant students, teacher and school. No grant is guaranteed. No application has been submitted and no award has been received. 3D renders are conceptual; dimensions are design targets.</div>
+  </div>
+</footer>
+
+<div id="errTrap" role="alert"></div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
