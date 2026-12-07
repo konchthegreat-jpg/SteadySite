@@ -1,48 +1,155 @@
-/* STEADY drone — procedural model, part registry, sweep/slide/morph state.
+/* STEADY drone \u2014 the real CAD assembly (welded STL meshes) + reconstructed
+   wing, part registry, explode / stow state.
    Axes: x forward (nose +x), y up, z right (span). Units: metres.
-   Fuselage 400×140×96 mm · deployed span 556 · rotor envelope 447 (pods ±195.5
-   from centreline) · V-tail envelope 300 · stowed envelope 400×300.
-   Wings pivot on the fuselage side (variable sweep, full retract along the
-   hull). Motor pods slide on lateral booms between the stowed (±122 mm) and
-   deployed (±195.5 mm) envelopes, independent of the wings. */
+   Airframe: five printed modules M1..M5 (400 mm body) + bolt-on V-tail.
+   Wings pivot on 6 mm axles at x=202, y=\u00b123 and rotate about the vertical
+   (z) axis through 93\u00b0, stowing chord-flat inside the hull grooves; a servo
+   drives a 14.5 mm rack stroke through two 14T pinions for a mirror sweep.
+   Deployed span 600 mm \u00b7 stowed length \u2248 480 mm \u00b7 wing root section 40\u00d720 mm.
+   CAD meshes load in world assembly position; procedural parts (wings, crate)
+   are built around their own pivot and placed by matrices. */
 (function (global) {
   'use strict';
   const E = global.SteadyEngine;
-  const { Geo, boxGeo, cylGeo, latheGeo, loftGeo, tubeGeo, M4, V3, lerp, clamp, smooth01 } = E;
+  const { Geo, boxGeo, M4, lerp, clamp, smooth01 } = E;
   const mul = M4.mul;
 
-  /* ------- palette (matches the dimensioned model board) ------- */
+  /* ---------- palette (matches the dimensioned CAD drawings) ---------- */
   const C = {
-    hullTop: [0.72, 0.74, 0.78],
-    hullSide: [0.52, 0.55, 0.60],
-    dark: [0.09, 0.10, 0.12],
-    graphite: [0.20, 0.22, 0.25],
-    steel: [0.56, 0.60, 0.66],
-    wing: [0.66, 0.69, 0.73],
-    orange: [0.95, 0.48, 0.14],
-    blueDeep: [0.10, 0.32, 0.74],
-    blueStilt: [0.16, 0.38, 0.72],
-    blueAnod: [0.12, 0.38, 0.78],
-    board: [0.17, 0.46, 0.34],
-    violet: [0.46, 0.36, 0.86],
-    amber: [0.92, 0.66, 0.24],
-    white: [0.90, 0.91, 0.93],
-    rubber: [0.12, 0.13, 0.15],
-    disc: [0.55, 0.74, 1.00]
+    m1: [0.13, 0.37, 0.80],      /* nose module \u00b7 blue      */
+    m2: [0.93, 0.48, 0.14],      /* electronics \u00b7 orange   */
+    m3: [0.17, 0.55, 0.33],      /* wing pivot \u00b7 green     */
+    m4: [0.50, 0.40, 0.82],      /* rear mid \u00b7 violet      */
+    m5: [0.68, 0.50, 0.32],      /* tail \u00b7 tan             */
+    vtail: [0.42, 0.66, 0.92],   /* V-tail \u00b7 light blue    */
+    hatch: [0.86, 0.42, 0.12],   /* hatch lid \u00b7 orange     */
+    door: [0.90, 0.46, 0.14],
+    graphite: [0.22, 0.24, 0.27],
+    dark: [0.12, 0.13, 0.15],
+    steel: [0.62, 0.66, 0.72],
+    tray: [0.58, 0.61, 0.66],
+    trayAlt: [0.45, 0.48, 0.54],
+    wing: [0.78, 0.81, 0.86],
+    amber: [0.93, 0.68, 0.22]
   };
 
-  /* ------- dimensions (metres, from the reference sheet) ------- */
-  const D = {
-    fusL: 0.400, fusW: 0.140, fusH: 0.096,
-    span: 0.556, wingHalf: 0.208,
-    chordRoot: 0.140, chordTip: 0.096, nacaThick: 0.12, nacaBase: 0.02,
-    wingY: 0.064, pivotX: 0.030, rootZ: 0.070, rootZTuck: 0.006, sweepMax: 88 * Math.PI / 180,
-    podXf: 0.100, podXr: -0.060, podY: 0.104, podR: 0.028,
-    podZdeployed: 0.1955, podZstowed: 0.122, shoulderZ: 0.058,
-    propY: 0.136, propR: 0.052,
-    vtailBaseY: 0.080, vtailBaseZ: 0.006, vtailX: -0.172, vtailLen: 0.192, vtailCant: Math.PI / 4,
-    stiltH: 0.108, groundY: -0.156
-  };
+  /* ---------- registry: the 19 printed CAD parts + reconstructed wing ----------
+     stl:  mesh key (world-space, metres after load)
+     anchor: label/hotspot world position
+     ex / win: explode offset + window over the explode timeline
+     anim: mechanical linkage driven by the stow/doors state */
+  const DEFS = [
+    { id: 'M1', stl: 'M1_Nose_tip_assembled', name: 'M1 \u00b7 Nose tip', group: 'airframe',
+      desc: 'Printed nose module (blue). Impact profile of the 400 mm fuselage; laps into M2 with the standard 1.2 mm lip.', dims: '60 \u00d7 53 \u00d7 44 mm',
+      anchor: [0.03, 0.01, 0], ex: [-0.15, 0.01, 0], win: [0.04, 0.28], color: 'm1' },
+    { id: 'M2', stl: 'M2_Electronics_bay_assembled', name: 'M2 \u00b7 Electronics bay', group: 'airframe',
+      desc: 'Main electronics bay (orange) \u2014 carries the Uno / 2\u00d7ESP32 tray, the 18650 cell and the top hatch.', dims: '100 \u00d7 85 \u00d7 73 mm',
+      anchor: [0.10, 0.02, 0], ex: [-0.05, 0.02, 0], win: [0.10, 0.34], color: 'm2' },
+    { id: 'M3', stl: 'M3_Wing_pivot_assembled', name: 'M3 \u00b7 Wing pivot', group: 'airframe',
+      desc: 'Wing pivot module (green) \u2014 hosts the 6 mm axles at x=202, y=\u00b123, the 14T pinions and the wing root grooves.', dims: '90 \u00d7 85 \u00d7 71 mm',
+      anchor: [0.19, 0.02, 0], ex: [0.00, 0.03, 0], win: [0.16, 0.40], color: 'm3' },
+    { id: 'M4', stl: 'M4_Rear_mid_assembled', name: 'M4 \u00b7 Rear mid', group: 'airframe',
+      desc: 'Rear mid module (purple) \u2014 carries the 15 mm-deep wing stow grooves and laps into M5.', dims: '79 \u00d7 78 \u00d7 65 mm',
+      anchor: [0.27, 0.01, 0], ex: [0.06, 0.02, 0], win: [0.22, 0.46], color: 'm4' },
+    { id: 'M5', stl: 'M5_Tail_assembled', name: 'M5 \u00b7 Tail', group: 'airframe',
+      desc: 'Tail module (tan) \u2014 tapering stern section with the V-tail dovetail.', dims: '83 \u00d7 64 \u00d7 54 mm',
+      anchor: [0.34, 0.0, 0], ex: [0.16, 0.01, 0], win: [0.28, 0.52], color: 'm5' },
+    { id: 'V_tail', stl: 'V_tail_assembled', name: 'V-tail panel', group: 'airframe',
+      desc: 'Bolt-on V-tail (light blue) on the stern dovetail \u2014 yaw and pitch authority.', dims: '55 \u00d7 144 \u00d7 71 mm',
+      anchor: [0.37, 0.05, 0], ex: [0.10, 0.11, 0], win: [0.32, 0.56], color: 'vtail' },
+    { id: 'Hatch', stl: 'Hatch_lid_assembled', name: 'Avionics hatch', group: 'avionics',
+      desc: 'Top hatch over the electronics bay \u2014 quick access to the tray and cell.', dims: '80 \u00d7 64 \u00d7 29 mm',
+      anchor: [0.10, 0.035, 0], ex: [0, 0.11, 0], win: [0.38, 0.60], color: 'hatch' },
+    { id: 'Tray_Uno', stl: 'Tray_Uno_assembled', name: 'Tray \u00b7 Arduino Uno R3', group: 'avionics',
+      desc: 'Electronics tray sized for the Arduino Uno R3 \u2014 the autonomy stack bench board.', dims: '69 \u00d7 56 \u00d7 6 mm',
+      anchor: [0.11, 0.0, 0], ex: [0, 0.07, 0], win: [0.42, 0.64], color: 'tray' },
+    { id: 'Tray_ESP', stl: 'Tray_2xESP32_assembled', name: 'Tray \u00b7 2\u00d7 ESP32', group: 'avionics',
+      desc: 'Alternate thin tray for two ESP32 boards \u2014 the redundant-sensing flight configuration.', dims: '69 \u00d7 56 \u00d7 2 mm',
+      anchor: [0.11, -0.005, 0], ex: [0, 0.10, 0.02], win: [0.44, 0.66], color: 'trayAlt' },
+    { id: 'Wing_hub_R', stl: 'Wing_hub_right_assembled', name: 'Wing hub \u00b7 starboard', group: 'drive',
+      desc: 'Clevis hub clamping the starboard wing root to the 6 mm pivot axle.', dims: '54 \u00d7 32 \u00d7 25 mm',
+      anchor: [0.18, 0.0, 0.032], ex: [0.02, 0.05, 0.09], win: [0.18, 0.42], color: 'graphite' },
+    { id: 'Wing_hub_L', stl: 'Wing_hub_left_assembled', name: 'Wing hub \u00b7 port', group: 'drive',
+      desc: 'Mirror clevis hub on the port pivot axle.', dims: '54 \u00d7 32 \u00d7 25 mm',
+      anchor: [0.18, 0.0, -0.032], ex: [0.02, 0.05, -0.09], win: [0.18, 0.42], color: 'graphite' },
+    { id: 'Axle_R', stl: 'Axle_right_assembled', name: 'Pivot axle \u00b7 starboard', group: 'drive',
+      desc: '6 mm vertical wing axle at x=202, y=+23 \u2014 the vertical (z) axis the wing sweeps around.', dims: '\u00d86 \u00d7 58 mm',
+      anchor: [0.20, -0.005, 0.023], ex: [0, -0.05, 0.05], win: [0.24, 0.48], color: 'steel' },
+    { id: 'Axle_L', stl: 'Axle_left_assembled', name: 'Pivot axle \u00b7 port', group: 'drive',
+      desc: 'Mirror 6 mm vertical wing axle at y=\u221223.', dims: '\u00d86 \u00d7 58 mm',
+      anchor: [0.20, -0.005, -0.023], ex: [0, -0.05, -0.05], win: [0.24, 0.48], color: 'steel' },
+    { id: 'Pinion_R', stl: 'Pinion_right_assembled', name: 'Pinion \u00b7 starboard', group: 'drive',
+      desc: '14T, module-1.25 pinion on the starboard axle \u2014 couples the rack stroke to the wing sweep.', dims: '\u00d820 \u00d7 10 mm',
+      anchor: [0.20, -0.016, 0.023], ex: [0, -0.08, 0.07], win: [0.28, 0.52], color: 'steel', anim: 'pinionR' },
+    { id: 'Pinion_L', stl: 'Pinion_left_assembled', name: 'Pinion \u00b7 port', group: 'drive',
+      desc: 'Mirror 14T pinion driving the port wing.', dims: '\u00d820 \u00d7 10 mm',
+      anchor: [0.20, -0.016, -0.023], ex: [0, -0.08, -0.07], win: [0.28, 0.52], color: 'steel', anim: 'pinionL' },
+    { id: 'Rack', stl: 'Rack_sled_assembled', name: 'Rack sled', group: 'drive',
+      desc: 'Double-sided rack sled \u2014 a 14.5 mm servo stroke sweeps both wings mirror-symmetric.', dims: '33 \u00d7 30 \u00d7 30 mm',
+      anchor: [0.21, -0.02, 0], ex: [0, -0.10, 0], win: [0.30, 0.54], color: 'graphite', anim: 'sled' },
+    { id: 'Pushrod', stl: 'Pushrod_link_assembled', name: 'Pushrod link', group: 'drive',
+      desc: 'Servo-horn-to-sled pushrod link.', dims: '29 \u00d7 8 \u00d7 2.5 mm',
+      anchor: [0.185, -0.005, 0], ex: [0, -0.12, 0], win: [0.32, 0.56], color: 'steel', anim: 'sled' },
+    { id: 'Door', stl: 'Payload_door_assembled', name: 'Payload door', group: 'payload',
+      desc: 'Belly payload door on the forward bay \u2014 drops open on its hinge for the ration release.', dims: '16 \u00d7 22 \u00d7 5 mm',
+      anchor: [0.133, -0.035, 0], ex: [0, -0.09, 0], win: [0.38, 0.60], color: 'door', anim: 'door' },
+    { id: 'Button', stl: 'Door_turn_button_assembled', name: 'Quarter-turn latch', group: 'payload',
+      desc: 'Quarter-turn latch button that locks the payload door.', dims: '6 \u00d7 12 \u00d7 2 mm',
+      anchor: [0.135, -0.035, -0.012], ex: [0, -0.07, -0.05], win: [0.42, 0.64], color: 'dark', anim: 'button' }
+  ];
+
+  const PIVOT = [0.202, 0.0, 0.023];      /* wing pivot axle, engine m, starboard */
+  const SWEEP_MAX = 93 * Math.PI / 180;   /* z-axis rotation into the hull grooves */
+  const ROOT_R = 0.023;                   /* wing root begins at the pivot radius */
+  const TIP_R = 0.300;                    /* tip radius from the centreline: 600 mm span */
+  const CHORD = 0.040, CHORD_TIP = 0.032, THICK = 0.020;
+
+  /* reconstructed wing: rounded 40\u00d720 section lofted spanwise from the pivot */
+  function wingGeoLocal() {
+    const g = new Geo();
+    const N = 20, SEGS = 8;
+    const outline = (hc) => {
+      const pts = [];
+      const k = 0.45;
+      for (let i = 0; i < N; i++) {
+        const a = i / N * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        pts.push([hc * Math.sign(ca) * Math.pow(Math.abs(ca), k), THICK / 2 * Math.sign(sa) * Math.pow(Math.abs(sa), k)]);
+      }
+      return pts;
+    };
+    const rows = [];
+    for (let s = 0; s <= SEGS; s++) {
+      const t = s / SEGS;
+      const r = lerp(ROOT_R, TIP_R, t);
+      const hc = lerp(CHORD, CHORD_TIP, t) / 2;
+      rows.push({ r, pts: outline(hc) });
+    }
+    for (let s = 0; s < SEGS; s++) {
+      const A = rows[s], B = rows[s + 1];
+      for (let j = 0; j < N; j++) {
+        const j2 = (j + 1) % N;
+        g.quad(
+          [A.pts[j][0], A.pts[j][1], A.r], [A.pts[j2][0], A.pts[j2][1], A.r],
+          [B.pts[j2][0], B.pts[j2][1], B.r], [B.pts[j][0], B.pts[j][1], B.r]
+        );
+      }
+    }
+    const T = rows[SEGS];
+    for (let j = 1; j < N - 1; j++) {
+      g.tri([T.pts[0][0], T.pts[0][1], T.r], [T.pts[j + 1][0], T.pts[j + 1][1], T.r], [T.pts[j][0], T.pts[j][1], T.r]);
+    }
+    return g;
+  }
+
+  /* small pictogram crate for the flight-lab payload drop */
+  function crateGeo() {
+    const g = new Geo();
+    g.merge(boxGeo(0.050, 0.030, 0.036, 0, 0, 0));
+    g.merge(boxGeo(0.016, 0.006, 0.038, -0.012, 0.014, 0));
+    g.merge(boxGeo(0.016, 0.006, 0.038, 0.012, 0.014, 0));
+    return g;
+  }
 
   function buildDrone() {
     const parts = [];
@@ -57,7 +164,6 @@
         mesh: null, geo,
         color: opts.color || C.steel,
         opacity: opts.opacity,
-        emissive: opts.emissive,
         twoSided: !!opts.twoSided,
         model: M4.identity(),
         pickId: opts.noPick ? undefined : ++pickSeq,
@@ -66,7 +172,8 @@
         win: def.win || [0, 1],
         interior: !!opts.interior,
         visible: true,
-        rebuild: opts.rebuild || null,
+        worldSpace: !!def.stl,      /* CAD mesh: already in assembly position */
+        anim: def.anim || null,
         localT: 0
       };
       meta[def.id] = part;
@@ -74,537 +181,170 @@
       return part;
     }
 
-    /* ================= HULL ================= */
-    function hullSection(x, w, h, yOff) {
-      const hw = w / 2, hh = h / 2, ch = Math.min(hw, hh) * 0.45;
-      return { x, pts: [
-        [-hw + ch, hh + yOff], [0, hh + yOff * 0.4], [hw - ch, hh + yOff],
-        [hw, hh - ch + yOff], [hw, -hh + ch + yOff], [hw - ch, -hh + yOff],
-        [0, -hh + yOff * 0.4], [-hw + ch, -hh + yOff],
-        [-hw, -hh + ch + yOff], [-hw, hh - ch + yOff]
-      ] };
-    }
-    addPart({
-      id: 'hull', name: 'Faceted fuselage shell', group: 'airframe',
-      desc: 'Lofted light-grey fuselage — the 400 × 140 × 96 mm structural envelope every subsystem packages into.',
-      dims: '400 × 140 × 96 mm', anchor: [0, 0, 0], ex: [0, 0, 0], win: [0, 0]
-    }, loftGeo([
-      hullSection(-0.200, 0.072, 0.054, 0.004),
-      hullSection(-0.150, 0.106, 0.080, 0.004),
-      hullSection(-0.080, 0.131, 0.093, 0.002),
-      hullSection(0.000, 0.140, 0.096, 0.000),
-      hullSection(0.080, 0.131, 0.091, -0.002),
-      hullSection(0.150, 0.101, 0.071, -0.004),
-      hullSection(0.200, 0.054, 0.044, -0.006)
-    ], true, true), { color: C.hullSide });
+    for (const def of DEFS) addPart(def, null, { color: C[def.color] });
 
-    addPart({
-      id: 'belly', name: 'Graphite belly armor', group: 'airframe',
-      desc: 'Abrasion belly skin for rubble landings on the stilts; carries the supply-bay cutout.',
-      dims: '340 × 126 mm', anchor: [0, 0, 0], ex: [0, -0.10, 0], win: [0.56, 0.68]
-    }, boxGeo(0.340, 0.010, 0.126, 0, -0.043, 0), { color: C.graphite });
-
-    /* wing cassette rails — the wings retract against these */
-    addPart({
-      id: 'cassette', name: 'Wing cassette rails', group: 'airframe',
-      desc: 'Upper fuselage cassette: twin rails the wing roots ride on when sweeping and retracting.',
-      dims: '300 × 120 mm pair', anchor: [0, 0, 0], ex: [0, 0.05, 0], win: [0.02, 0.14]
-    }, (function () {
-      const g = new Geo();
-      g.merge(boxGeo(0.300, 0.012, 0.030, -0.01, 0.052, 0.052));
-      g.merge(boxGeo(0.300, 0.012, 0.030, -0.01, 0.052, -0.052));
-      g.merge(boxGeo(0.060, 0.010, 0.120, -0.16, 0.051, 0));
-      g.merge(boxGeo(0.060, 0.010, 0.120, 0.14, 0.051, 0));
-      g.merge(boxGeo(0.070, 0.024, 0.030, D.vtailX, 0.068, 0));
-      return g;
-    })(), { color: C.graphite });
-
-    /* ================= MORPHING PIVOT WINGS ================= */
-    /* geometry is local: root hinge at origin, span along +z, chord along x,
-       y = 0 on the wing centreline. Placed by matrices so camber rebuilds and
-       sweep rotation share one code path. */
-    function chordAt(z) { return lerp(D.chordRoot, D.chordTip, clamp(z / D.wingHalf, 0, 1)); }
-
-    function wingSectionGeo(z0, z1, camber, nSeg) {
-      const g = new Geo();
-      const af = E.naca4(camber, 0.4, D.nacaThick, 16);
-      const CH = 16;
-      const rows = [];
-      for (let i = 0; i <= nSeg; i++) {
-        const z = lerp(z0, z1, i / nSeg);
-        const c = chordAt(z);
-        const up = [], lo = [];
-        for (let j = 0; j <= CH; j++) {
-          up.push([af.up[j][0] * c, af.up[j][1] * c, z]);
-          lo.push([af.lo[j][0] * c, af.lo[j][1] * c, z]);
-        }
-        rows.push({ up, lo });
-      }
-      for (let i = 0; i < nSeg; i++) {
-        const A = rows[i], B = rows[i + 1];
-        for (let j = 0; j < CH; j++) {
-          g.quad(A.up[j], A.up[j + 1], B.up[j + 1], B.up[j]);
-          g.quad(A.lo[j], B.lo[j], B.lo[j + 1], A.lo[j + 1]);
-        }
-      }
-      /* end caps (root face + staged section cut faces) */
-      for (const R of [rows[0], rows[nSeg]]) {
-        for (let j = 0; j < CH - 1; j++) {
-          g.quad(R.up[j], R.up[j + 1], R.lo[j + 1], R.lo[j]);
-        }
-      }
-      return g;
-    }
-
-    function wingPanelGeo(camber) {
-      const g = new Geo();
-      /* three staged sections with 1.5 mm reveals — telescoping read.
-         Compliant read: deflection amplitude grows outboard (tip 1.35×, root 0.8×). */
-      const segs = [[0.000, 0.0665], [0.0680, 0.1360], [0.1375, D.wingHalf]];
-      for (const [z0, z1] of segs) {
-        const scale = 0.8 + 0.55 * ((z0 + z1) * 0.5 / D.wingHalf);
-        g.merge(wingSectionGeo(z0, z1, camber * scale, 4));
-      }
-      /* root hinge knuckle */
-      g.merge(cylGeo(0.009, 0.009, 0.016, 14, true, true), M4.Rx(Math.PI / 2));
-      /* root fairing into the cassette */
-      g.merge(boxGeo(0.036, 0.014, 0.050, 0.004, -0.006, 0.014));
-      return g;
-    }
-
+    /* reconstructed wings (geometry local: pivot at origin, span along +z) */
     const wingR = addPart({
-      id: 'wingR', name: 'Morphing wing · starboard', group: 'airframe',
-      desc: 'Compliant-lattice panel on a fuselage-side pivot — sweeps for stow and bends camber ± with no flap gaps.',
-      dims: 'half-span 208 mm · NACA-2412', anchor: [0.02, 0, 0.12], ex: [0, 0.10, 0.14], win: [0.24, 0.40]
-    }, null, { color: C.wing, twoSided: true, rebuild: 'wing' });
+      id: 'WingR', name: 'Wing panel \u00b7 starboard', group: 'airframe',
+      desc: 'Reconstructed wing panel \u2014 40\u00d720 mm root section, 600 mm deployed span. Rotates 93\u00b0 about the vertical pivot axle and stows chord-flat inside the hull grooves.',
+      dims: '254 mm panel \u00b7 40\u00d720 root',
+      anchor: [PIVOT[0], PIVOT[1], PIVOT[2]],
+      ex: [0.04, 0.07, 0.15], win: [0.14, 0.38]
+    }, wingGeoLocal(), { color: C.wing, twoSided: true });
     const wingL = addPart({
-      id: 'wingL', name: 'Morphing wing · port', group: 'airframe',
-      desc: 'Mirror of the starboard panel; shares one camber and sweep state.',
-      dims: 'half-span 208 mm · NACA-2412', anchor: [0.02, 0, -0.12], ex: [0, 0.10, -0.14], win: [0.24, 0.40]
-    }, null, { color: C.wing, twoSided: true, rebuild: 'wing' });
+      id: 'WingL', name: 'Wing panel \u00b7 port', group: 'airframe',
+      desc: 'Mirror wing panel; shares one sweep state and the single rack drive.',
+      dims: '254 mm panel \u00b7 40\u00d720 root',
+      anchor: [PIVOT[0], PIVOT[1], -PIVOT[2]],
+      ex: [0.04, 0.07, -0.15], win: [0.14, 0.38]
+    }, wingGeoLocal(), { color: C.wing, twoSided: true });
 
-    const tipR = addPart({
-      id: 'tipR', name: 'Wingtip cap · starboard', group: 'airframe',
-      desc: 'Orange tip cap with the nav-light window; rides the outer wing section.',
-      dims: '30 × 18 mm', anchor: [0, 0, 0], ex: [0, 0.10, 0.20], win: [0.28, 0.44]
-    }, boxGeo(0.030, 0.016, 0.010, 0, 0, 0), { color: C.orange });
-    const tipL = addPart({
-      id: 'tipL', name: 'Wingtip cap · port', group: 'airframe',
-      desc: 'Orange tip cap with the nav-light window; rides the outer wing section.',
-      dims: '30 × 18 mm', anchor: [0, 0, 0], ex: [0, 0.10, -0.20], win: [0.28, 0.44]
-    }, boxGeo(0.030, 0.016, 0.010, 0, 0, 0), { color: C.orange });
+    const crate = addPart({
+      id: 'Crate', name: 'Ration pack', group: 'payload',
+      desc: 'Illustrative emergency-ration pack for the payload drop \u2014 not a tested system.',
+      dims: '50 \u00d7 36 \u00d7 30 mm',
+      anchor: [0.133, -0.05, 0], ex: [0, -0.16, 0], win: [0.46, 0.66]
+    }, crateGeo(), { color: C.amber, interior: true });
 
-    /* ================= V-TAIL ================= */
-    const vpanelGeo = E.wingGeo(D.vtailLen, 0.078, 0.046, 0, 0.08, 6, 10).geo;
-    addPart({
-      id: 'vtailR', name: 'V-tail panel · starboard', group: 'airframe',
-      desc: 'Canted 45° V-plane on a dorsal spine; yaw and pitch authority. 300 mm outer envelope.',
-      dims: 'panel 192 mm', anchor: [0, 0, 0.09], ex: [-0.03, 0.12, 0.05], win: [0.08, 0.22]
-    }, vpanelGeo, { color: C.hullSide, twoSided: true, rebuild: 'vtail' });
-    addPart({
-      id: 'vtailL', name: 'V-tail panel · port', group: 'airframe',
-      desc: 'Canted 45° V-plane on a dorsal spine; yaw and pitch authority. 300 mm outer envelope.',
-      dims: 'panel 192 mm', anchor: [0, 0, -0.09], ex: [-0.03, 0.12, -0.05], win: [0.08, 0.22]
-    }, vpanelGeo, { color: C.hullSide, twoSided: true, rebuild: 'vtail' });
-
-    addPart({
-      id: 'vtipR', name: 'V-tail tip · starboard', group: 'airframe',
-      desc: 'Orange identification cap on the starboard V-plane.',
-      dims: '34 × 20 mm', anchor: [0, 0, 0], ex: [-0.03, 0.18, 0.08], win: [0.12, 0.26]
-    }, boxGeo(0.034, 0.012, 0.020, 0, 0, 0), { color: C.orange, rebuild: 'vtail' });
-    addPart({
-      id: 'vtipL', name: 'V-tail tip · port', group: 'airframe',
-      desc: 'Orange identification cap on the port V-plane.',
-      dims: '34 × 20 mm', anchor: [0, 0, 0], ex: [-0.03, 0.18, -0.08], win: [0.12, 0.26]
-    }, boxGeo(0.034, 0.012, 0.020, 0, 0, 0), { color: C.orange, rebuild: 'vtail' });
-
-    /* ================= SENSING ================= */
-    const mastGeo = new Geo();
-    mastGeo.merge(boxGeo(0.050, 0.008, 0.100, 0.10, 0.056, 0));
-    mastGeo.merge(boxGeo(0.020, 0.016, 0.030, 0.10, 0.068, 0));
-    mastGeo.merge(latheGeo([[0.0, 0.010], [0.008, 0.006], [0.010, -0.002], [0.006, -0.007], [0.0, -0.008]], 20), M4.T(0.10, 0.076, 0));
-    addPart({
-      id: 'mast', name: 'Dorsal sensor mast', group: 'avionics',
-      desc: 'GNSS + air-data mast; pressure ports sample along the wing cassette.',
-      dims: 'Ø20 × 26 mm', anchor: [0, 0, 0], ex: [0, 0.10, 0], win: [0.46, 0.60]
-    }, mastGeo, { color: C.graphite });
-
-    const gimbalGeo = new Geo();
-    gimbalGeo.merge(latheGeo([[0.0, -0.020], [0.016, -0.016], [0.021, -0.002], [0.021, 0.010], [0.014, 0.016], [0.0, 0.018]], 24));
-    gimbalGeo.merge(cylGeo(0.010, 0.010, 0.006, 18, false, true), mul(M4.T(0.024, 0.0, 0), M4.Rz(Math.PI / 2)));
-    addPart({
-      id: 'gimbal', name: 'Nose SAR / EO gimbal', group: 'avionics',
-      desc: 'Concept two-axis sensor gimbal behind the nose glass — placeholder for the search camera; sensor not yet selected.',
-      dims: 'Ø42 × 38 mm', anchor: [0.192, 0.005, 0], ex: [0.12, 0, 0], win: [0.50, 0.64]
-    }, gimbalGeo, { color: C.dark });
-
-    /* ================= SLIDING PODS + BOOMS + PROPS ================= */
-    const corner = {
-      FL: { x: D.podXf, side: -1, shoulder: [0.125, 0.018, -D.shoulderZ] },
-      FR: { x: D.podXf, side: 1, shoulder: [0.125, 0.018, D.shoulderZ] },
-      RL: { x: D.podXr, side: -1, shoulder: [-0.115, 0.018, -D.shoulderZ] },
-      RR: { x: D.podXr, side: 1, shoulder: [-0.115, 0.018, D.shoulderZ] }
-    };
-    function podPos(k, out) {
-      const cor = corner[k], s = smooth01(state.deploy);
-      out[0] = cor.x;
-      out[1] = D.podY;
-      out[2] = cor.side * lerp(D.podZdeployed, D.podZstowed, s);
-      return out;
-    }
-    function boomGeo(cor, pod) {
-      const g = new Geo();
-      const a = cor.shoulder, b = [pod[0], pod[1] - 0.024, pod[2]];
-      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.014, (a[2] + b[2]) / 2];
-      g.merge(tubeGeo([a, mid, b], 0.0045, 8));
-      g.merge(cylGeo(0.010, 0.010, 0.012, 14, true, true), M4.T(a[0], a[1], a[2]));
-      return g;
-    }
-    [['FL'], ['FR'], ['RL'], ['RR']].forEach(([k]) => {
-      const cor = corner[k];
-      addPart({
-        id: 'boom' + k, name: 'Slide boom · ' + k, group: 'propulsion',
-        desc: 'Lateral slide rail from the hull shoulder; carries the pod between the 122 mm stowed and 195.5 mm deployed envelopes.',
-        dims: 'stroke 147 mm', anchor: cor.shoulder,
-        ex: [cor.side * 0.03, 0.10, cor.side * 0.06], win: [0.30, 0.46]
-      }, boomGeo(cor, [cor.x, D.podY, cor.side * D.podZdeployed]), { color: C.graphite, rebuild: 'boom' });
-    });
-
-    function podGeo() {
-      const g = new Geo();
-      g.merge(latheGeo([[0.0, -0.026], [0.019, -0.024], [0.026, -0.012], [0.026, 0.012], [0.021, 0.020], [0.013, 0.024], [0.0, 0.026]], 22));
-      for (let i = 0; i < 4; i++) {
-        g.merge(cylGeo(0.0265, 0.0265, 0.0035, 22, false, false), M4.T(0, -0.016 + i * 0.009, 0));
-      }
-      g.merge(cylGeo(0.009, 0.009, 0.014, 12, true, true), M4.T(0, -0.032, 0));
-      return g;
-    }
-    [['FL'], ['FR'], ['RL'], ['RR']].forEach(([k]) => {
-      const cor = corner[k];
-      addPart({
-        id: 'pod' + k, name: 'Motor pod · ' + k, group: 'propulsion',
-        desc: 'Ø56 orange outrunner pod with a thrust-vector servo at the boom head.',
-        dims: 'Ø56 × 52 mm', anchor: [cor.x, D.podY, cor.side * D.podZdeployed],
-        ex: [cor.side * 0.05, 0.20, cor.side * 0.10], win: [0.36, 0.54]
-      }, podGeo(), { color: C.orange });
-    });
-
-    function propGeo(fold) {
-      const g = new Geo();
-      g.merge(latheGeo([[0.0, -0.008], [0.007, -0.006], [0.008, 0.002], [0.005, 0.005], [0.0, 0.006]], 16));
-      const pitch = lerp(24, 86, fold) * Math.PI / 180;
-      for (let b = 0; b < 3; b++) {
-        const blade = new Geo();
-        const segs = 6, len = D.propR - 0.008;
-        for (let i = 0; i < segs; i++) {
-          const t0 = i / segs, t1 = (i + 1) / segs;
-          const r0 = 0.008 + t0 * len, r1 = 0.008 + t1 * len;
-          const c0 = 0.012 * (1 - t0 * 0.55), c1 = 0.012 * (1 - t1 * 0.55);
-          const twist = t0 * 0.35;
-          const q = function (r, c, tw) {
-            const cp = Math.cos(pitch + tw), sp = Math.sin(pitch + tw);
-            return [[r, (c / 2) * cp, (c / 2) * sp], [r, -(c / 2) * cp, -(c / 2) * sp]];
-          };
-          const a0 = q(r0, c0, twist), a1 = q(r1, c1, twist);
-          blade.quad(a0[0], a1[0], a1[1], a0[1]);
+    /* ---------- attach the loaded CAD geometry ---------- */
+    function setGeometry(meshes) {
+      for (const def of DEFS) {
+        const set = meshes[def.stl];
+        if (set && set.length) {
+          meta[def.id].geo = set[0];
+          meta[def.id].geoExtra = set.slice(1);
         }
-        const az = lerp(b / 3 * Math.PI * 2, Math.PI, fold);
-        g.merge(blade, M4.Ry(az));
       }
-      return g;
+      computeCenter();
     }
-    const propParts = {}, discParts = {};
-    [['FL'], ['FR'], ['RL'], ['RR']].forEach(([k]) => {
-      const cor = corner[k];
-      propParts['prop' + k] = addPart({
-        id: 'prop' + k, name: 'Prop assembly · ' + k, group: 'propulsion',
-        desc: 'Folding 3-blade prop; blades feather flat inside the 447 mm rotor envelope.',
-        dims: 'Ø104 mm · 3 blades', anchor: [cor.x, D.propY, cor.side * D.podZdeployed],
-        ex: [cor.side * 0.05, 0.30, cor.side * 0.14], win: [0.42, 0.60]
-      }, propGeo(0), { color: C.blueDeep, twoSided: true, rebuild: 'prop' });
-      discParts['disc' + k] = addPart({
-        id: 'disc' + k, name: 'Prop disc · ' + k, group: 'propulsion',
-        desc: 'Rotor wash disc — appears only while the motor spins.',
-        dims: 'Ø104 mm', anchor: [cor.x, D.propY, cor.side * D.podZdeployed],
-        ex: [cor.side * 0.05, 0.30, cor.side * 0.14], win: [0.42, 0.60]
-      }, latheGeo([[0.018, 0], [D.propR, 0]], 40), { color: C.disc, opacity: 0.13, twoSided: true, noPick: true });
-    });
 
-    /* ================= PAYLOAD ================= */
-    addPart({
-      id: 'supplyTray', name: 'Supply bay tray', group: 'payload',
-      desc: 'Open-top 66 × 96 × 39 bay under the belly; the split doors close flush over it.',
-      dims: '66 × 96 × 39 mm', anchor: [0.050, -0.026, 0], ex: [0, -0.05, 0], win: [0.62, 0.74]
-    }, (function () {
-      const g = new Geo();
-      g.merge(boxGeo(0.066, 0.004, 0.096, 0, -0.018, 0));
-      g.merge(boxGeo(0.066, 0.036, 0.005, 0, 0, 0.046));
-      g.merge(boxGeo(0.066, 0.036, 0.005, 0, 0, -0.046));
-      g.merge(boxGeo(0.005, 0.036, 0.096, 0.030, 0, 0));
-      g.merge(boxGeo(0.005, 0.036, 0.096, -0.030, 0, 0));
-      return g;
-    })(), { color: C.amber, interior: true });
-
-    const doorGeo = new Geo();
-    doorGeo.merge(boxGeo(0.080, 0.005, 0.048, 0, 0, 0));
-    doorGeo.merge(boxGeo(0.086, 0.003, 0.006, 0, -0.002, 0.021));
-    addPart({
-      id: 'doorR', name: 'Payload door · starboard', group: 'payload',
-      desc: 'Split belly door hinged at the outer edge; drops open for the supply release.',
-      dims: '80 × 48 mm', anchor: [0.050, -0.052, 0.048], ex: [0, -0.08, 0.10], win: [0.64, 0.78]
-    }, doorGeo, { color: C.hullSide, rebuild: 'doorR' });
-    addPart({
-      id: 'doorL', name: 'Payload door · port', group: 'payload',
-      desc: 'Split belly door hinged at the outer edge; drops open for the supply release.',
-      dims: '80 × 48 mm', anchor: [0.050, -0.052, -0.048], ex: [0, -0.08, -0.10], win: [0.64, 0.78]
-    }, doorGeo, { color: C.hullSide, rebuild: 'doorL' });
-
-    const crateGeo = new Geo();
-    crateGeo.merge(boxGeo(0.058, 0.036, 0.088, 0, 0, 0));
-    crateGeo.merge(boxGeo(0.020, 0.008, 0.090, -0.016, 0.016, 0));
-    crateGeo.merge(boxGeo(0.020, 0.008, 0.090, 0.016, 0.016, 0));
-    addPart({
-      id: 'crate', name: 'Relief cargo pack', group: 'payload',
-      desc: 'Illustrative emergency-ration pack sized to the 66 × 96 × 39 concept bay — contents not yet specified.',
-      dims: '58 × 88 × 36 mm', anchor: [0.050, -0.026, 0], ex: [0, -0.20, 0], win: [0.68, 0.84]
-    }, crateGeo, { color: C.amber, interior: true });
-
-    const batteryGeo = new Geo();
-    batteryGeo.merge(boxGeo(0.105, 0.025, 0.034, 0, 0, 0));
-    batteryGeo.merge(boxGeo(0.012, 0.008, 0.010, 0.052, 0.012, 0));
-    addPart({
-      id: 'battery', name: 'LiPo battery pack', group: 'payload',
-      desc: 'Belly-mounted 105 × 34 × 25 pack behind its own hatch.',
-      dims: '105 × 34 × 25 mm', anchor: [-0.060, -0.030, 0], ex: [0, -0.14, 0], win: [0.58, 0.72]
-    }, batteryGeo, { color: C.violet, interior: true });
-
-    /* ================= AVIONICS ================= */
-    addPart({
-      id: 'hatch', name: 'Avionics hatch', group: 'avionics',
-      desc: 'Top access panel between the cassette rails, over the flight computer.',
-      dims: '84 × 74 mm', anchor: [0, 0, 0], ex: [0, 0.18, 0], win: [0.50, 0.64]
-    }, boxGeo(0.084, 0.005, 0.070, -0.02, 0.050, 0), { color: C.hullTop });
-
-    addPart({
-      id: 'avTray', name: 'Avionics tray', group: 'avionics',
-      desc: 'Open-top 68 × 76 × 43 tray holding the autonomy stack.',
-      dims: '68 × 76 × 43 mm', anchor: [-0.06, 0.010, 0], ex: [0, 0.08, 0], win: [0.48, 0.62]
-    }, (function () {
-      const g = new Geo();
-      g.merge(boxGeo(0.068, 0.004, 0.076, 0, -0.018, 0));
-      g.merge(boxGeo(0.068, 0.034, 0.004, 0, 0, 0.036));
-      g.merge(boxGeo(0.068, 0.034, 0.004, 0, 0, -0.036));
-      g.merge(boxGeo(0.004, 0.034, 0.076, 0.032, 0, 0));
-      g.merge(boxGeo(0.004, 0.034, 0.076, -0.032, 0, 0));
-      return g;
-    })(), { color: C.graphite, interior: true });
-
-    const pcbGeo = new Geo();
-    pcbGeo.merge(boxGeo(0.062, 0.004, 0.070, 0, 0, 0));
-    pcbGeo.merge(boxGeo(0.016, 0.006, 0.016, -0.018, 0.005, -0.020));
-    pcbGeo.merge(boxGeo(0.012, 0.005, 0.030, 0.014, 0.0045, 0.012));
-    pcbGeo.merge(boxGeo(0.008, 0.005, 0.008, 0.024, 0.0045, -0.026));
-    addPart({
-      id: 'pcb', name: 'Flight computer', group: 'avionics',
-      desc: 'Planned dynamic-PID + redundant-sensing stack — the research focus drawn from concept 06. Not yet built.',
-      dims: '62 × 70 mm board', anchor: [-0.06, 0.024, 0], ex: [0, 0.13, 0], win: [0.52, 0.66]
-    }, pcbGeo, { color: C.board, interior: true });
-
-    function fractalPlate() {
-      const g = new Geo();
-      g.merge(boxGeo(0.052, 0.004, 0.040, 0, 0, 0));
-      const yTop = 0.0025;
-      function branch(x0, z0, x1, z1, r, depth) {
-        g.merge(tubeGeo([[x0, yTop, z0], [x1, yTop, z1]], r, 6));
-        if (depth <= 0) return;
-        const dx = (x1 - x0) * 0.55, dz = (z1 - z0) * 0.55;
-        const sp = 0.008 * Math.pow(0.6, 2 - depth);
-        branch(x1, z1, x1 + dx + sp, z1 + dz, r * 0.72, depth - 1);
-        branch(x1, z1, x1 + dx - sp, z1 - dz, r * 0.72, depth - 1);
+    function computeCenter() {
+      const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      for (const p of parts) {
+        if (!p.geo || p.isSub) continue;
+        const b = p.geo.bounds();
+        for (let k = 0; k < 3; k++) {
+          mn[k] = Math.min(mn[k], b.min[k]);
+          mx[k] = Math.max(mx[k], b.max[k]);
+        }
       }
-      branch(-0.020, 0, 0.002, 0, 0.0034, 2);
-      return g;
-    }
-    addPart({
-      id: 'cooling', name: 'Fractal cooling plate', group: 'avionics',
-      desc: 'Candidate constructal 1→2→4 channel plate under the FC — one option for cooling, which the engineering log lists as unresolved.',
-      dims: '52 × 40 mm plate', anchor: [-0.06, 0.008, 0], ex: [0, 0.05, 0], win: [0.56, 0.70]
-    }, fractalPlate(), { color: C.blueAnod, interior: true });
-
-    addPart({
-      id: 'esc', name: '4-in-1 ESC', group: 'avionics',
-      desc: 'Single stack drives all four pods; 34 × 28 × 8 mm illustrative envelope.',
-      dims: '34 × 28 × 8 mm', anchor: [0.030, 0.014, 0], ex: [-0.08, 0.10, 0], win: [0.60, 0.74]
-    }, (function () {
-      const g = new Geo();
-      g.merge(boxGeo(0.034, 0.008, 0.028, 0, 0, 0));
-      g.merge(boxGeo(0.032, 0.002, 0.026, 0, 0.005, 0));
-      return g;
-    })(), { color: C.white, interior: true });
-
-    /* ================= TRIPOD STILTS (×4, blue) ================= */
-    function stiltGeo(splay) {
-      const g = new Geo();
-      g.merge(tubeGeo([[0, 0.010, 0], [splay[0] * 0.5, -D.stiltH * 0.55, splay[2] * 0.5], [splay[0], -D.stiltH, splay[2]]], 0.0045, 8));
-      g.merge(latheGeo([[0.0, -0.004], [0.018, -0.004], [0.019, 0.0], [0.012, 0.004], [0.0, 0.004]], 18), M4.T(splay[0], -D.stiltH - 0.002, splay[2]));
-      g.merge(cylGeo(0.009, 0.009, 0.008, 12, true, true), M4.T(0, 0.008, 0));
-      return g;
-    }
-    [
-      ['stiltFL', 'Stilt · front port', [0.135, -0.041, -0.048], [0.016, 0, -0.026]],
-      ['stiltFR', 'Stilt · front starboard', [0.135, -0.041, 0.048], [0.016, 0, 0.026]],
-      ['stiltRL', 'Stilt · rear port', [-0.140, -0.041, -0.048], [-0.014, 0, -0.026]],
-      ['stiltRR', 'Stilt · rear starboard', [-0.140, -0.041, 0.048], [-0.014, 0, 0.026]]
-    ].forEach(([id, name, base, splay]) => {
-      addPart({
-        id, name, group: 'airframe',
-        desc: 'Splayed blue stilt with a wide foot pad — tripod-style stance on rubble, no wheels to snag.',
-        dims: '108 mm · pad Ø38', anchor: base, ex: [splay[0] * 2.5, -0.04, splay[2] * 2.5], win: [0.16, 0.32]
-      }, stiltGeo(splay), { color: C.blueStilt });
-    });
-
-    /* ================= state ================= */
-    const state = {
-      explode: 0, sweep: 0, deploy: 0, camber: D.nacaBase,
-      doors: 0, spin: 0, spinAngle: 0, xray: false, lastFold: 0
-    };
-    let wingsDirty = true, foldDirty = true, slideDirty = true;
-    const dirty = new Set();
-
-    function rebuildWings(camber) {
-      const g = wingPanelGeo(camber);
-      wingR.geo = g; wingL.geo = g;
-      dirty.add(wingR); dirty.add(wingL);
+      api.center = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+      api.size = [mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]];
     }
 
-    function wingBase(side) {
-      const s = smooth01(state.sweep);
-      const ang = D.sweepMax * s;
-      const rootZ = lerp(D.rootZ, D.rootZTuck, s);
-      const base = mul(M4.T(D.pivotX, D.wingY, rootZ), M4.Ry(-ang));
-      return side < 0 ? mul(M4.S(1, 1, -1), base) : base;
-    }
+    /* ---------- state ---------- */
+    const state = { explode: 0, sweep: 0, doors: 0, xray: false, spin: 0, spinAngle: 0 };
 
-    function vtailBase(side) {
-      const b = mul(M4.T(D.vtailX, D.vtailBaseY, D.vtailBaseZ), M4.Rx(-D.vtailCant));
-      return side < 0 ? mul(M4.S(1, 1, -1), b) : b;
+    function sweepAngle() { return SWEEP_MAX * smooth01(state.sweep); }
+
+    /* rotate about a vertical axis through a world point (x, \u00b7, z) */
+    function pivotRot(x, z, a) {
+      return mul(M4.T(x, 0, z), mul(M4.Ry(a), M4.T(-x, 0, -z)));
+    }
+    /* drop rotation about a hinge line along x at (y, z) */
+    function hingeDrop(y, z, a) {
+      return mul(M4.T(0, y, z), mul(M4.Rx(a), M4.T(0, -y, -z)));
     }
 
     function apply() {
-      const t = state.explode;
+      const ang = sweepAngle();
+      const slide = -0.0145 * smooth01(state.sweep);   /* rack stroke: aft -> forward */
+      const doorA = -1.83 * state.doors;               /* payload door drop (rad) */
+      const c = api.center;
+      const centerM = M4.T(-c[0], -c[1], -c[2]);       /* models render centred on origin */
       for (const p of parts) {
-        const local = smooth01((t - p.win[0]) / Math.max(p.win[1] - p.win[0], 0.001));
-        p.localT = local;
-        if (p.rebuild) continue;
-        p.model = M4.T(p.anchor[0] + p.ex[0] * local, p.anchor[1] + p.ex[1] * local, p.anchor[2] + p.ex[2] * local);
-        p.visible = !p.interior || local > 0.04 || state.xray;
+        if (p.isSub) continue;
+        const t = smooth01((state.explode - p.win[0]) / Math.max(p.win[1] - p.win[0], 0.001));
+        p.localT = t;
+        p.visible = !p.interior || t > 0.04 || state.xray;
+        let m = M4.T(p.ex[0] * t, p.ex[1] * t, p.ex[2] * t);
+        if (p.anim === 'sled') m = mul(m, M4.T(slide, 0, 0));
+        else if (p.anim === 'pinionR') m = mul(m, pivotRot(PIVOT[0], PIVOT[2], ang));
+        else if (p.anim === 'pinionL') m = mul(m, pivotRot(PIVOT[0], -PIVOT[2], -ang));
+        else if (p.anim === 'button') m = mul(m, pivotRot(0.135, -0.012, state.doors * Math.PI / 2));
+        else if (p.anim === 'door') m = mul(m, hingeDrop(-0.033, 0.011, doorA));
+        if (!p.worldSpace) m = mul(m, M4.T(p.anchor[0], p.anchor[1], p.anchor[2]));
+        p.model = mul(centerM, m);
       }
-      /* wings + tip caps */
-      {
-        const lR = wingR.localT, lL = wingL.localT;
-        const baseR = wingBase(1), baseL = wingBase(-1);
-        wingR.model = mul(M4.T(wingR.ex[0] * lR, wingR.ex[1] * lR, wingR.ex[2] * lR), baseR);
-        wingL.model = mul(M4.T(wingL.ex[0] * lL, wingL.ex[1] * lL, wingL.ex[2] * lL), baseL);
-        wingR.visible = true; wingL.visible = true;
-        const lT = tipR.localT;
-        tipR.model = mul(M4.T(tipR.ex[0] * lT, tipR.ex[1] * lT, tipR.ex[2] * lT), mul(baseR, M4.T(0, 0, D.wingHalf - 0.005)));
-        tipL.model = mul(M4.S(1, 1, -1), mul(M4.T(tipR.ex[0] * lT, tipR.ex[1] * lT, -tipR.ex[2] * lT), mul(baseR, M4.T(0, 0, D.wingHalf - 0.005))));
-        tipR.visible = true; tipL.visible = true;
+      /* wings: rotate about the vertical pivot axle \u2014 the z-axis stow.
+         starboard: T(pivot) \u00b7 Ry(+ang); port mirrors span and sweep. */
+      for (const [w, side] of [[wingR, 1], [wingL, -1]]) {
+        const l = w.localT;
+        let m = M4.T(w.ex[0] * l, w.ex[1] * l, w.ex[2] * l);
+        m = mul(m, M4.T(PIVOT[0], PIVOT[1], side * PIVOT[2]));
+        m = mul(m, M4.Ry(side * ang));
+        if (side < 0) m = mul(m, M4.S(1, 1, -1));
+        w.model = mul(centerM, m);
+        w.visible = true;
       }
-      /* V-tails (canted panels + tips) */
-      {
-        const lV = meta.vtailR.localT, lP = meta.vtipR.localT;
-        const baseV = vtailBase(1);
-        meta.vtailR.model = mul(M4.T(meta.vtailR.ex[0] * lV, meta.vtailR.ex[1] * lV, meta.vtailR.ex[2] * lV), baseV);
-        meta.vtailL.model = mul(M4.T(meta.vtailL.ex[0] * lV, meta.vtailL.ex[1] * lV, -meta.vtailL.ex[2] * lV), vtailBase(-1));
-        meta.vtipR.model = mul(M4.T(meta.vtipR.ex[0] * lP, meta.vtipR.ex[1] * lP, meta.vtipR.ex[2] * lP), mul(baseV, M4.T(0, 0, D.vtailLen - 0.006)));
-        meta.vtipL.model = mul(M4.S(1, 1, -1), mul(M4.T(meta.vtipR.ex[0] * lP, meta.vtipR.ex[1] * lP, -meta.vtipR.ex[2] * lP), mul(baseV, M4.T(0, 0, D.vtailLen - 0.006))));
-        meta.vtailR.visible = true; meta.vtailL.visible = true;
-        meta.vtipR.visible = true; meta.vtipL.visible = true;
+      /* chunked sub-meshes follow their parent part */
+      for (const p of parts) {
+        if (p.extraMeshes) for (const s of p.extraMeshes) {
+          s.model = p.model; s.visible = p.visible;
+        }
       }
-      /* booms, pods, props, discs */
-      const np = [0, 0, 0];
-      [['FL'], ['FR'], ['RL'], ['RR']].forEach(([k]) => {
-        const cor = corner[k];
-        const boom = meta['boom' + k], pod = meta['pod' + k];
-        const prop = propParts['prop' + k], disc = discParts['disc' + k];
-        podPos(k, np);
-        const lb = boom.localT, lp = pod.localT, lpr = prop.localT;
-        boom.model = M4.T(boom.ex[0] * lb, boom.ex[1] * lb, boom.ex[2] * lb);
-        pod.model = M4.T(pod.ex[0] * lp + np[0], pod.ex[1] * lp + np[1], pod.ex[2] * lp + np[2]);
-        const px = prop.ex[0] * lpr + np[0], py = prop.ex[1] * lpr + D.propY - D.podY + np[1], pz = prop.ex[2] * lpr + np[2];
-        prop.model = mul(M4.T(px, py, pz), M4.Ry(state.spinAngle));
-        disc.model = M4.T(px, py, pz);
-        disc.visible = Math.abs(state.spin) > 8 && prop.visible;
-        boom.visible = true; pod.visible = true; prop.visible = true;
-      });
-      /* doors */
-      {
-        const openA = 75 * Math.PI / 180 * state.doors;
-        const dr = meta.doorR, dl = meta.doorL;
-        dr.model = mul(M4.T(dr.ex[0] * dr.localT, dr.ex[1] * dr.localT, dr.ex[2] * dr.localT),
-          mul(M4.T(0.050, -0.052, 0.048), mul(M4.Rx(openA), M4.T(0, 0, -0.024))));
-        dl.model = mul(M4.T(dl.ex[0] * dl.localT, dl.ex[1] * dl.localT, dl.ex[2] * dl.localT),
-          mul(M4.T(0.050, -0.052, -0.048), mul(M4.Rx(-openA), M4.T(0, 0, 0.024))));
-        dr.visible = true; dl.visible = true;
-      }
-      /* prop feather follows whichever stow motion is active */
-      const fold = Math.max(state.sweep, state.deploy);
-      if (fold !== state.lastFold) { state.lastFold = fold; foldDirty = true; }
     }
 
     const api = {
-      parts, meta, state, D, dirty,
+      parts, meta, state,
+      center: [0.2, 0.02, 0], size: [0.48, 0.13, 0.15],
+      D: { sweepMax: SWEEP_MAX, pivot: PIVOT, rootR: ROOT_R, tipR: TIP_R },
+      setGeometry,
       setExplode(t) { state.explode = clamp(t, 0, 1); apply(); },
       setSweep(s) { state.sweep = clamp(s, 0, 1); apply(); },
-      setDeploy(s) { state.deploy = clamp(s, 0, 1); slideDirty = true; apply(); },
-      setStow(s) { api.setSweep(s); api.setDeploy(s); },
+      setStow(s) { api.setSweep(s); },
       setDoors(d) { state.doors = clamp(d, 0, 1); apply(); },
-      setCamber(m) { state.camber = clamp(m, -0.04, 0.06); wingsDirty = true; },
       setXray(x) { state.xray = !!x; apply(); },
+      setCamber() {},               /* retired with the old wing \u2014 kept as a no-op */
       setSpin(w) { state.spin = w; },
-      update(dt) {
-        state.spinAngle += state.spin * dt;
-        if (wingsDirty) { rebuildWings(state.camber); wingsDirty = false; }
-        if (foldDirty) {
-          const f = Math.max(state.sweep, state.deploy);
-          for (const id in propParts) { propParts[id].geo = propGeo(f); dirty.add(propParts[id]); }
-          foldDirty = false;
-        }
-        if (slideDirty) {
-          const np = [0, 0, 0];
-          [['FL'], ['FR'], ['RL'], ['RR']].forEach(([k]) => {
-            podPos(k, np);
-            const boom = meta['boom' + k];
-            boom.geo = boomGeo(corner[k], np);
-            dirty.add(boom);
-          });
-          slideDirty = false;
-        }
-        apply();
-      },
+      setDeploy() {},
+      update() { apply(); },
       ensureMeshes(renderer) {
         for (const p of parts) {
-          if (p.geo && !p.mesh) p.mesh = renderer.mesh(p.geo);
+          if (p.isSub) continue;
+          if (!p.mesh && p.geo) p.mesh = renderer.mesh(p.geo);
+          if (p.geoExtra && p.geoExtra.length && !p.extraMeshes) {
+            p.extraMeshes = p.geoExtra.map((g) => {
+              const sub = Object.assign({}, p, { geo: null, mesh: renderer.mesh(g), pickId: undefined, isSub: true });
+              parts.push(sub);
+              return sub;
+            });
+            p.geoExtra = null;
+          }
         }
       },
-      refreshMeshes(renderer) {
-        for (const p of dirty) {
-          if (p.mesh) renderer.disposeMesh(p.mesh);
-          p.mesh = p.geo ? renderer.mesh(p.geo) : null;
-        }
-        dirty.clear();
-      },
+      refreshMeshes() {},
       info(id) {
         const p = meta[id];
         return p ? { name: p.name, group: p.group, desc: p.desc, dims: p.dims } : null;
+      },
+      crateGeo,
+      groundY() {
+        /* lowest assembled point (belly) relative to model centre */
+        let minY = 1e9;
+        for (const p of parts) {
+          if (!p.geo || p.isSub) continue;
+          const b = p.geo.bounds();
+          if (b.min[1] < minY) minY = b.min[1];
+        }
+        return minY - api.center[1];
       }
     };
     apply();
     return api;
   }
 
-  /* aero readouts for the camber control — bends both directions */
+  /* load the CAD meshes, then build the drone (async) */
+  function load(onProgress) {
+    const names = DEFS.map((d) => d.stl);
+    return global.SteadyModels.load(names, onProgress).then((meshes) => {
+      const drone = buildDrone();
+      drone.setGeometry(meshes);
+      return drone;
+    });
+  }
+
+  /* thin-airfoil readouts kept for the research page references */
   function aero(camber) {
     return {
       cl0: 2 * Math.PI * camber,
@@ -614,5 +354,5 @@
     };
   }
 
-  global.SteadyDrone = { buildDrone, aero, colors: C, dims: D };
+  global.SteadyDrone = { load, buildDrone, aero, colors: C, dims: { sweepMax: SWEEP_MAX, pivot: PIVOT } };
 })(typeof window !== 'undefined' ? window : globalThis);

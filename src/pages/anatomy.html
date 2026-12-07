@@ -1,12 +1,12 @@
 ---
 title: STEADY · Exploded Anatomy (3D concept model)
-description: Interactive 3D exploded view of the STEADY concept airframe: morphing NACA-2412 wing with live camber, fold-for-stow wings and sliding pods, payload doors, and the avionics bay. A concept model, not a built aircraft.
+description: Interactive 3D exploded view of the STEADY concept airframe: the five printed CAD modules, the sweep-stow wing on its vertical pivot axles, the servo-rack-pinion drive, payload door and avionics bay. A concept model, not a built aircraft.
 active: anatomy
 layout: app
 body_class: app-page
 extra_head: <link rel="stylesheet" href="assets/css/anatomy.css">
 nav_right: <span class="status-pill">Concept model · V3.0</span>
-scripts: engine.js drone.js anatomy.js
+scripts: engine.js models.js drone.js anatomy.js
 ---
 <main id="main" class="app">
   <canvas id="stageCanvas" class="stage-canvas" aria-label="Interactive 3D exploded view of the STEADY UAV. Drag to orbit, scroll to zoom, click a part to inspect." role="application" tabindex="0"></canvas>
@@ -22,36 +22,25 @@ scripts: engine.js drone.js anatomy.js
       <div class="eyebrow" style="margin-bottom:8px;">Exploded anatomy</div>
       <h1 class="h3" style="font-size:21px;">Assembled to disassembled</h1>
       <p class="panel-sub" style="margin-top:6px;">Drag to orbit · scroll to zoom · click a part to inspect it. Scrub the slider to pull the airframe apart along its assembly axes.</p>
-      <span class="concept-chip">Concept model · dimensions are design targets, not a built part</span>
+      <span class="concept-chip">19 printed CAD parts + wing · dimensions are design targets, not a built airframe</span>
     </div>
   </div>
 
   <div class="morph-panel glass-sm win" id="morphPanel">
-    <div class="panel-bar" data-drag="morphPanel"><span class="bar-title">Morphing wing</span><span class="pbtns"><button class="pbtn" data-collapse="morphPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="morphPanel" aria-label="Hide panel">×</button></span></div>
+    <div class="panel-bar" data-drag="morphPanel"><span class="bar-title">Wing stow drive</span><span class="pbtns"><button class="pbtn" data-collapse="morphPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="morphPanel" aria-label="Hide panel">×</button></span></div>
     <div class="win-body">
-    <h3>Morphing wing · live camber</h3>
-    <p class="panel-sub">Compliant lattice bends the section — no flap gaps. Base profile: NACA-2412. Deflection grows outboard, like a real distributed mechanism.</p>
-    <div class="morph-row">
-      <input type="range" class="ios" id="camberRange" min="-40" max="60" value="20" step="1" aria-label="Wing camber, percent of chord">
-      <span class="mono" id="camberVal" style="color:var(--blue-hi);font-size:13px;min-width:44px;text-align:right;">+2.0%</span>
-    </div>
-    <div class="chip-row" role="group" aria-label="Camber presets">
-      <button class="chip" data-camber="-40">−4%</button>
-      <button class="chip on" data-camber="20">+2 base</button>
-      <button class="chip" data-camber="60">+6%</button>
-      <button class="chip" id="btnFocusWing">Focus wing</button>
-    </div>
-    <svg viewBox="-14 -34 130 46" style="width:100%;height:auto;margin-top:10px;" aria-hidden="true">
-      <path id="chordPath" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="0.8" stroke-dasharray="3 2.5"/>
-      <path id="camberLinePath" fill="none" stroke="#64b5ff" stroke-width="1.2" stroke-dasharray="3 2"/>
-      <path id="airfoilPath" fill="rgba(10,132,255,.13)" stroke="#64b5ff" stroke-width="1.4"/>
-    </svg>
+    <h3>One servo · both wings</h3>
+    <p class="panel-sub">An SG90 servo drives the double-sided rack sled 14.5&nbsp;mm; two 14T pinions on the 6&nbsp;mm axles turn both wings through the same sweep angle, mirror-symmetric.</p>
     <div class="morph-readout">
-      <div><div class="n" id="clVal">0.126</div><div class="k">Cl₀ lift</div></div>
-      <div><div class="n" id="clmaxVal">1.28</div><div class="k">Cl max</div></div>
-      <div><div class="n" id="stallVal">15.1°</div><div class="k">Stall α</div></div>
+      <div><div class="n" id="driveSweepVal">0°</div><div class="k">Wing sweep</div></div>
+      <div><div class="n" id="driveRackVal">0.0</div><div class="k">Rack stroke · mm</div></div>
+      <div><div class="n" id="drivePinionVal">0°</div><div class="k">Pinion turn</div></div>
     </div>
-    <p class="morph-note">Thin-airfoil estimates: camber shifts the zero-lift line down, raising Cl₀ and stall margin — the mechanism from concept 05, minus the hinge gaps. Drag it while the wings are exploded to see both panels re-shape live.</p>
+    <p class="morph-note">Wings rotate about the vertical z-axis axles at x=202, y=±23 and stow chord-flat inside the 40×20&nbsp;mm hull grooves, tips ending just past the V-tail. Stow runs only from the docked airframe.</p>
+    <div class="chip-row">
+      <button class="chip" id="btnFocusWing">Focus wing</button>
+      <button class="chip" id="btnFocusDrive">Focus drive</button>
+    </div>
     </div>
   </div>
 
@@ -61,7 +50,7 @@ scripts: engine.js drone.js anatomy.js
     <div class="seg" id="chapters" role="tablist" aria-label="Assembly chapters">
       <button data-ch="all" class="on">Full teardown</button>
       <button data-ch="airframe">Airframe</button>
-      <button data-ch="propulsion">Propulsion</button>
+      <button data-ch="drive">Wing drive</button>
       <button data-ch="payload">Payload</button>
       <button data-ch="systems">Avionics</button>
     </div>
@@ -90,12 +79,7 @@ scripts: engine.js drone.js anatomy.js
       <input type="range" class="ios" id="sweepRange" min="0" max="1000" value="0" aria-label="Wing sweep angle">
       <span class="mono row-val" id="sweepVal">0°</span>
     </div>
-    <div class="morph-row">
-      <span class="row-lbl">Pod slide</span>
-      <input type="range" class="ios" id="deployRange" min="0" max="1000" value="0" aria-label="Motor pod slide">
-      <span class="mono row-val" id="deployVal">±196 mm</span>
-    </div>
-    <p class="panel-sub" style="margin-top:8px;">Wings pivot on the fuselage side and fold flat into the cassette; pods slide on their booms from the 300&nbsp;mm stowed envelope out to 447&nbsp;mm rotor width. <b>Stow runs only from the docked airframe.</b></p>
+    <p class="panel-sub" style="margin-top:8px;">Scrub to run the full stow: the sled slides forward, the pinions turn, and both wings sweep 93° about their vertical axles into the hull grooves. <b>Stow runs only from the docked airframe.</b></p>
     </div>
   </div>
   </div>

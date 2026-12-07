@@ -441,7 +441,7 @@
     let yaw = opts.yaw !== undefined ? opts.yaw : -0.9, pitch = opts.pitch !== undefined ? opts.pitch : 0.42;
     let dist = opts.dist || 1.2, target = (opts.target || v3(0, 0, 0)).slice();
     const minD = opts.minDist || 0.25, maxD = opts.maxDist || 4;
-    let mode = 0, lx = 0, ly = 0, pinch = 0;
+    let mode = 0, lx = 0, ly = 0, pinch = 0, interacting = false;
     function apply() {
       pitch = clamp(pitch, -1.35, 1.45);
       dist = clamp(dist, minD, maxD);
@@ -457,6 +457,7 @@
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
       mode = e.shiftKey || e.button === 1 ? 2 : 1;
+      interacting = true;
       lx = e.clientX; ly = e.clientY;
     });
     canvas.addEventListener('pointermove', (e) => {
@@ -472,7 +473,7 @@
       }
       apply();
     });
-    const end = (e) => { mode = 0; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} };
+    const end = (e) => { mode = 0; interacting = false; try { canvas.releasePointerCapture(e.pointerId); } catch (_) {} };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('wheel', (e) => {
@@ -494,7 +495,8 @@
     }, { passive: false });
     return {
       apply, set: (o) => { if (o.yaw !== undefined) yaw = o.yaw; if (o.pitch !== undefined) pitch = o.pitch; if (o.dist !== undefined) dist = o.dist; if (o.target) target = o.target.slice(); apply(); },
-      get state() { return { yaw, pitch, dist, target }; }
+      get state() { return { yaw, pitch, dist, target }; },
+      get userInteracting() { return interacting; }
     };
   }
 

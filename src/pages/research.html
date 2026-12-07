@@ -1,6 +1,6 @@
 ---
 title: STEADY · Research question, method and safety
-description: The STEADY research plan: one testable question about redundant sensing and dynamic PID control on a morphing-wing VTOL concept, the fixed-PID baseline, variables, outcomes, limitations, a staged and supervised method, and our ISEF readiness estimate.
+description: The STEADY research plan in brief: one testable question about redundant sensing and dynamic PID control on a morphing-wing VTOL concept, the fixed-PID baseline, variables, a gated method, and our ISEF readiness estimate.
 active: research
 nav_right: <span class="status-pill">Draft research plan</span><a class="btn primary small hide-sm" href="proposals.html">Funding proposals</a>
 ---
@@ -9,9 +9,9 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
     <div class="eyebrow">Research plan · draft for the team to refine</div>
     <h1 class="display">One question we can actually test.</h1>
     <p class="lead">
-      The full STEADY concept combines four systems: morphing wings, VTOL with thrust vectoring, dynamic autonomy and payload delivery.
-      That is too much for one season. Our own ISEF readiness estimate rises from <b>66 to 82</b> when we narrow the project to
-      <b>one headline question, one subsystem at a time, every trial recorded</b>. This page is that narrowed plan.
+      The full concept — morphing wings, VTOL, autonomy, payload delivery — is too much for one season.
+      Our ISEF readiness estimate rises from <b>66 to 82</b> when we narrow to <b>one headline question,
+      one subsystem at a time, every trial recorded</b>.
     </p>
     <div class="meta-row">
       <span class="chip-static"><span class="dot" aria-hidden="true"></span>Stage: <b>research concept / prototype in development</b></span>
@@ -19,32 +19,12 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
     </div>
   </section>
 
-  <section class="section" id="problem">
-    <div class="section-head">
-      <div class="num">01 · PROBLEM</div>
-      <div>
-        <h2 class="h2">The concepts we studied fail the same way.</h2>
-        <p>Across seven scored concepts in the <a href="log.html">engineering log</a>, the strongest ideas shared one gap: they assume their sensors and controllers keep working.</p>
-      </div>
-    </div>
-    <div class="section-body">
-      <div class="grid3c">
-        <div class="card"><div class="k">Concept 05 · 96</div><h3 class="h3">Morphing wings</h3><p>Sensor-to-actuator lag can lead to catastrophic shear. The lattice only survives if the response beats the load changes.</p></div>
-        <div class="card"><div class="k">Concept 06 · 94</div><h3 class="h3">Quadcopter control</h3><p>One sensor path and no redundancy. The autonomous system was barely tested on real hardware.</p></div>
-        <div class="card"><div class="k">Concept 04 · 93</div><h3 class="h3">Thrust vectoring</h3><p>A malfunctioning PID loop can send the drone into the structure it is inspecting. Contact force is not accounted for.</p></div>
-      </div>
-      <div class="notice" style="margin-top:14px;">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-        <div><b>Our opening.</b> A rescue aircraft cannot assume perfect sensing. If the control system can notice a bad or late sensor and keep the airframe stable, the morphing wing and the payload mission become far less risky.</div>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="question">
     <div class="section-head">
-      <div class="num">02 · QUESTION</div>
+      <div class="num">01 · QUESTION</div>
       <div>
         <h2 class="h2">The research question</h2>
+        <p>Across seven scored concepts in the <a href="log.html">engineering log</a>, the strongest ideas share one gap: they assume their sensors and controllers keep working. A rescue aircraft cannot.</p>
       </div>
     </div>
     <div class="section-body">
@@ -55,11 +35,11 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
       <div class="grid2" style="margin-top:22px;">
         <div class="card">
           <div class="k">Working hypothesis · draft</div>
-          <p>Compared with a fixed PID controller, a dynamic PID controller with redundant sensing will show <b style="color:var(--fg)">lower attitude error and faster recovery</b> after an injected sensor fault or delay, under the same payload, battery, wind and path conditions.</p>
+          <p>Against a fixed PID baseline, a dynamic PID with redundant sensing should show <b style="color:var(--fg)">lower attitude error and faster recovery</b> after an injected fault or delay, under identical payload, battery, wind and path conditions.</p>
         </div>
         <div class="card">
           <div class="k">Fixed-configuration baseline</div>
-          <p>The control condition is the airframe in one fixed configuration (wing shape and payload held constant) running a <b style="color:var(--fg)">fixed PID</b> controller. Every other condition is compared against this baseline, so any improvement is measured, not assumed.</p>
+          <p>The control condition is the airframe in one fixed configuration (wing shape and payload constant) running a <b style="color:var(--fg)">fixed PID</b>. Every other condition is compared against it, so any improvement is measured, not assumed.</p>
         </div>
       </div>
     </div>
@@ -67,7 +47,7 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
 
   <section class="section" id="variables">
     <div class="section-head">
-      <div class="num">03 · VARIABLES</div>
+      <div class="num">02 · VARIABLES</div>
       <div>
         <h2 class="h2">What changes, what we measure, what stays fixed</h2>
         <p>At least ten trials per condition, so differences can be compared statistically rather than by eye.</p>
@@ -78,8 +58,8 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
         <table class="vtable">
           <tr><th scope="row">Independent</th><td>Control mode: <b style="color:var(--fg)">fixed PID</b> (baseline), <b style="color:var(--fg)">dynamic PID</b>, and <b style="color:var(--fg)">dynamic PID with redundant sensing</b>. Fault condition: none, injected sensor fault, injected sensor delay.</td></tr>
           <tr><th scope="row">Dependent</th><td>Attitude error, recovery time after the fault, and position error.</td></tr>
-          <tr><th scope="row">Controlled</th><td>Payload, battery state, wind and flight path (or fixture motion profile), with at least ten trials per condition.</td></tr>
-          <tr><th scope="row">Outcome</th><td>A comparison of the three control modes on the same metrics, reported with spread and limits, including the result if redundancy does <b style="color:var(--fg)">not</b> help.</td></tr>
+          <tr><th scope="row">Controlled</th><td>Payload, battery state, wind and flight path (or fixture motion profile).</td></tr>
+          <tr><th scope="row">Outcome</th><td>All three control modes compared on the same metrics, with spread and limits — including the result if redundancy does <b style="color:var(--fg)">not</b> help.</td></tr>
         </table>
       </div>
     </div>
@@ -87,22 +67,22 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
 
   <section class="section" id="method">
     <div class="section-head">
-      <div class="num">04 · METHOD &amp; SAFETY</div>
+      <div class="num">03 · METHOD &amp; SAFETY</div>
       <div>
         <h2 class="h2">Four stages, each gated</h2>
-        <p>We test one subsystem at a time and only move on when the stage before it is done and approved.</p>
+        <p>One subsystem at a time; we only move on when the stage before it is done and approved.</p>
       </div>
     </div>
     <div class="section-body">
       <div class="steps">
-        <div class="step"><div class="n">1</div><h3>Simulate</h3><p>Model the airframe and compare fixed PID, dynamic PID and the redundant version in software.</p></div>
-        <div class="step"><div class="n">2</div><h3>Bench test</h3><p>Test sensors, servos and the wing lattice on a rig, and measure lag from sensing to response.</p><span class="gate">Teacher supervised</span></div>
-        <div class="step"><div class="n">3</div><h3>Fault trials</h3><p>Inject sensor faults on a tethered or fixture-held airframe first, and repeat each trial.</p><span class="gate">School approval required</span></div>
-        <div class="step"><div class="n">4</div><h3>Analyze</h3><p>Compare conditions statistically and report limits honestly, including null results.</p></div>
+        <div class="step"><div class="n">1</div><h3>Simulate</h3><p>Compare fixed PID, dynamic PID and the redundant version in software.</p></div>
+        <div class="step"><div class="n">2</div><h3>Bench test</h3><p>Measure lag from sensing to response on a rig.</p><span class="gate">Teacher supervised</span></div>
+        <div class="step"><div class="n">3</div><h3>Fault trials</h3><p>Inject faults on a tethered or fixture-held airframe, repeated per trial count.</p><span class="gate">School approval required</span></div>
+        <div class="step"><div class="n">4</div><h3>Analyze</h3><p>Compare conditions statistically; report limits and null results honestly.</p></div>
       </div>
       <div class="notice warn" style="margin-top:16px;">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg>
-        <div><b>Safety first.</b> No outdoor or free-flight testing happens without explicit school approval, qualified supervision and applicable regulatory review. Check the Society for Science rules for hazardous devices and complete any required SRC review before any powered test.</div>
+        <div><b>Safety first.</b> No outdoor or free-flight testing without explicit school approval, qualified supervision and applicable regulatory review. Check the Society for Science hazardous-device rules and complete any required SRC review before any powered test.</div>
       </div>
       <div class="notice" style="margin-top:10px;">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg>
@@ -113,31 +93,29 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
 
   <section class="section" id="limitations">
     <div class="section-head">
-      <div class="num">05 · LIMITATIONS</div>
+      <div class="num">04 · LIMITATIONS</div>
       <div>
         <h2 class="h2">What this plan does not prove</h2>
       </div>
     </div>
     <div class="section-body">
       <div class="grid2">
-        <div class="card"><h3 class="h3">Scope</h3><p>Results apply to our airframe, sensors and fault types. They do not certify the concept as a rescue aircraft.</p></div>
-        <div class="card"><h3 class="h3">Complexity</h3><p>The full concept is really complex and depends on software. Narrowing to control and sensing leaves wing morphing and payload delivery for later work.</p></div>
-        <div class="card"><h3 class="h3">Cooling is unresolved</h3><p>Heat from motors and avionics, possibly near fire, is an open issue. Options so far: a fractal heat exchanger or fire-insulating material.</p></div>
-        <div class="card"><h3 class="h3">Communication</h3><p>Keeping a link to the controller is unsolved. The idea is a wide antenna on failsafe; it is not part of this test.</p></div>
+        <div class="card"><h3 class="h3">Scope</h3><p>Results apply to our airframe, sensors and fault types only. They do not certify the concept as a rescue aircraft, and wing morphing plus payload delivery are left for later work.</p></div>
+        <div class="card"><h3 class="h3">Open engineering issues</h3><p>Heat from motors and avionics near fire is unresolved (fractal heat exchanger or insulating material are options), and a failsafe controller link is not part of this test.</p></div>
       </div>
     </div>
   </section>
 
   <section class="section" id="readiness">
     <div class="section-head">
-      <div class="num">06 · ISEF READINESS</div>
+      <div class="num">05 · ISEF READINESS</div>
       <div>
         <h2 class="h2">Rating the idea as an ISEF project</h2>
         <p>Our own judgement, not an official score. Likely category: Engineering Technology (Statics and Dynamics) or Robotics and Intelligent Machines.</p>
       </div>
     </div>
     <div class="section-body">
-      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:26px;">
+      <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:24px;">
         <div class="ring" style="--v:66"><span>66<small>as scoped</small></span></div>
         <svg width="40" height="14" viewBox="0 0 40 14" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--fg-3)" aria-hidden="true"><path d="M0 7h36M30 1l6 6-6 6"/></svg>
         <div class="ring" style="--v:82"><span>82<small>if narrowed</small></span></div>
@@ -147,8 +125,6 @@ nav_right: <span class="status-pill">Draft research plan</span><a class="btn pri
         <div class="bar-row" role="listitem"><span class="lbl">Real-world relevance<small>Life-saving payload delivery</small></span><span class="bar-track"><span class="bar-fill" style="width:90%"></span></span><span class="val">9</span></div>
         <div class="bar-row" role="listitem"><span class="lbl">Novelty<small>Few teams combine all four features</small></span><span class="bar-track"><span class="bar-fill" style="width:80%"></span></span><span class="val">8</span></div>
         <div class="bar-row muted" role="listitem"><span class="lbl">Measurability<small>Needs one clear stability metric</small></span><span class="bar-track"><span class="bar-fill" style="width:60%"></span></span><span class="val">6</span></div>
-        <div class="bar-row muted" role="listitem"><span class="lbl">Clarity of question<small>Four systems blur the focus</small></span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="val">5</span></div>
-        <div class="bar-row muted" role="listitem"><span class="lbl">Safety and rules<small>Flight hardware needs approvals</small></span><span class="bar-track"><span class="bar-fill" style="width:50%"></span></span><span class="val">5</span></div>
         <div class="bar-row muted" role="listitem"><span class="lbl">Feasibility in a season<small>Complex build and software</small></span><span class="bar-track"><span class="bar-fill" style="width:40%"></span></span><span class="val">4</span></div>
       </div>
       <p style="margin-top:22px;font-size:14px;color:var(--fg-3);">Source: <a href="docs/steady-concept-evaluation.pdf">STEADY concept evaluation (PDF)</a>, pages 24 to 29.</p>

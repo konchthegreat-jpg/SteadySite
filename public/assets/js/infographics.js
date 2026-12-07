@@ -82,10 +82,9 @@
       parts.push(p); smoke.push(p);
     }
 
-    /* STEADY on station — scaled root model */
-    const drone = SD.buildDrone();
-    drone.setExplode(0); drone.setStow(0); drone.setDoors(0); drone.setSpin(60);
-    drone.ensureMeshes(R); drone.update(0.016); drone.refreshMeshes(R);
+    /* STEADY on station — the real CAD model */
+    let drone = null;
+    SD.load().then((d) => { drone = d; drone.ensureMeshes(R); drone.update(0.016); });
     const DSCALE = 0.5, DY = 0.62, DX = 0.15, DZ = -0.35;
 
     /* scan cone from gimbal toward the hottest tree */
@@ -133,7 +132,8 @@
         sm.visible = sm.opacity > 0.01;
       }
 
-      drone.update(dt); drone.refreshMeshes(R);
+      if (!drone) { last = now; return; }
+      drone.update(dt);
       const bob = reduced ? 0 : Math.sin(t * 1.05) * 0.012 + Math.sin(t * 0.47) * 0.007;
       const yaw = reduced ? 0 : Math.sin(t * 0.3) * 0.12 + Math.PI * 0.06;
       const root = M4.compose(M4.T(DX, DY + bob, DZ), M4.S(DSCALE, DSCALE, DSCALE));
@@ -156,20 +156,20 @@
     const sc = makeScene(canvas);
     if (!sc) { canvas.style.display = 'none'; return; }
     const R = sc.R;
-    const drone = SD.buildDrone();
-    drone.ensureMeshes(R); drone.update(0.016); drone.refreshMeshes(R);
-    drone.setDoors(0.9);
+    let drone = null;
+    SD.load().then((d) => { drone = d; drone.ensureMeshes(R); drone.update(0.016); });
     const cam = { eye: [0.5, 0.24, 0.72], target: [0, 0.02, 0], fov: 40 * Math.PI / 180, near: 0.02, far: 20 };
     let t = 0, last = performance.now(), on = false;
 
     function frame(now) {
       requestAnimationFrame(frame);
       if (!on) { last = now; return; }
+      if (!drone) { last = now; return; }
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
       t += dt;
       const ex = reduced ? 0.35 : 0.30 + 0.30 * Math.sin(t * 0.55);
       drone.setExplode(ex);
-      drone.update(dt); drone.refreshMeshes(R);
+      drone.update(dt);
       const root = M4.Ry(reduced ? 0.5 : t * 0.25);
       for (const p of drone.parts) p.model = M4.mul(root, p.model);
       R.setLightDir(V3.norm([-0.4, 0.9, 0.5]));

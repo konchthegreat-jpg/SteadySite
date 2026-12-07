@@ -4,11 +4,11 @@ Website for STEADY, a student-led morphing-wing VTOL UAV research concept at Met
 
 | Page | File | What it shows |
 |---|---|---|
-| Home | `index.html` | Live 3D hero, purpose, origins, honest project status, next funding dates |
+| Home | `index.html` | Live 3D CAD model beside the title, purpose, origins, honest project status, next funding dates |
 | Research | `research.html` | The one testable question, hypothesis, fixed-PID baseline, variables, staged method with safety gates, limitations, ISEF readiness (66 to 82) |
 | Engineering log | `log.html` | First-round ISEF brainstorm (5 concepts), all 7 scored concepts with schematics and assessments, the VTOL architecture, all 9 whiteboards |
-| Anatomy | `anatomy.html` | 35-part exploded 3D concept model: stow sequence, payload doors, avionics bay, morphing NACA-2412 wing with live camber |
-| Flight lab | `flight.html` | In-browser simulation: takeoff, hover, manual, patrol, payload drop, landing, synthesized motor sound (not test data) |
+| Anatomy | `anatomy.html` | Exploded 3D CAD model built from the 19 printed STL parts, colored by module: wing sweep drive (servo → rack → pinions, 93° sweep), payload doors, trays, axles |
+| Flight lab | `flight.html` | In-browser simulation of the CAD model: camera-relative WASD flight, wing deploy/stow, payload drop (not test data) |
 | Proposals | `proposals.html` | Grants with live open / upcoming / closed status, editable $650 budget, timeline, sponsor checklist, official sources |
 | 404 | `404.html` | Not-found page (GitHub Pages serves it automatically) |
 
@@ -16,12 +16,22 @@ Website for STEADY, a student-led morphing-wing VTOL UAV research concept at Met
 
 ```
 build.py              builder + link checker + local server (Python 3.8+, standard library only)
+tools/convert_stl.py  compiles the binary STLs into welded .smb meshes (run after changing any STL)
 src/
   partials/           head.html, nav.html, footer.html (shared chrome, edit once)
   pages/              one file per page: front matter + page body
-  static/             copied as-is: assets/css, assets/js, img/log, docs (PDFs)
+  static/
+    assets/stl/       19 source CAD parts (binary STL, mm, x = nose-to-tail)
+    assets/models/    welded .smb meshes generated from the STLs (committed)
+    assets/img/cad/   the 6 CAD reference drawings
+    assets/js/        engine.js (WebGL2), models.js (STL loader), drone.js (assembly), page scripts
+    img/log, docs/    log images and the source PDFs
 public/               BUILT SITE. This is what gets deployed. Do not edit by hand.
 ```
+
+### 3D model pipeline
+
+The 19 STL parts are converted once with `python3 tools/convert_stl.py src/static/assets/stl src/static/assets/models` (welded, axes mapped so x = length, y = up, z = span right, scaled mm → m). `models.js` fetches the `.smb` files and chunks any mesh above the 65,535-vertex WebGL limit; `drone.js` assembles the parts in their CAD positions, colors them by module, and adds the procedurally built wing (600 mm span) that sweeps 93° about the vertical pivot axles in M3 — matching the stowed reference drawing.
 
 Edit files in `src/`, never in `public/`. The build overwrites `public/`.
 
@@ -47,7 +57,7 @@ Open the pages through `--serve` (or any static server), not by double-clicking 
 - **Grants, budget, timeline, sources:** `src/static/assets/js/data.js` is the single source of truth. Status (open, upcoming, closed) is computed from the dates in the visitor's browser. Never add a grant, amount or date that is not on an official page.
 - **A page's text:** `src/pages/<page>.html`, below the front matter.
 - **Nav or footer on every page:** `src/partials/nav.html` or `footer.html`.
-- **3D model parts and descriptions:** `src/static/assets/js/drone.js`.
+- **3D model parts and descriptions:** `src/static/assets/js/drone.js` (colors, anchors, animations) and `models.js` (loading).
 
 Front matter keys: `title`, `description`, `active` (nav item to highlight), `layout` (`page` or `app` for full-screen 3D pages), `scripts` (files in `assets/js`, loaded after `site.js`), `nav_right`, `body_class`, `extra_head`.
 

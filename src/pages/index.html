@@ -1,9 +1,9 @@
 ---
 title: STEADY · Student Research Concept: Morphing-Wing VTOL UAV
-description: STEADY is a student-led engineering research concept at Metea Valley High School exploring a morphing-wing VTOL UAV for search-and-rescue support. Explore the engineering log, the 3D concept model, the flight-lab simulation and the funding proposals.
+description: STEADY is a student-led engineering research concept at Metea Valley High School: a sweep-wing VTOL UAV for search-and-rescue support. Explore the engineering log, the 3D CAD model, the flight-lab simulation and the funding proposals.
 active: index
 nav_right: <span class="status-pill">Research concept · V3.0</span><a class="btn primary small hide-sm" href="proposals.html">Funding proposals</a>
-scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-deadlines.js
+scripts: engine.js models.js drone.js home.js infographics.js streaks.js data.js home-deadlines.js
 ---
 <!-- ================= BOOT LOADER ================= -->
 <div id="boot" aria-hidden="true">
@@ -24,22 +24,33 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
 <main id="main">
 <!-- ================= HERO ================= -->
 <section class="hero" aria-labelledby="heroTitle">
-  <canvas id="heroCanvas" aria-hidden="true"></canvas>
   <canvas id="streaks" aria-hidden="true"></canvas>
   <div class="hero-veil" aria-hidden="true"></div>
 
-  <div class="action-block glass">
-    <div class="eyebrow" style="margin-bottom:14px;">Student engineering research · Metea Valley High School</div>
-    <h1 class="display serif" id="heroTitle">Holds still.<br>Moves <span style="color:var(--blue-hi)">when it matters.</span></h1>
-    <p class="body" style="max-width:56ch;margin:18px auto 0;">
-      STEADY is a student-led research concept exploring a <b>morphing-wing VTOL UAV</b> for
-      search-and-rescue support: one that could fold into a pack-able slab and carry a single
-      <b>emergency-ration pack</b>. It is not a certified or operational rescue aircraft.
-    </p>
-    <div class="status-strip">
-      <span class="chip-static"><span class="dot" aria-hidden="true"></span>Status: <b>student research concept / prototype in development</b></span>
-      <span class="chip-static warn"><span class="dot" aria-hidden="true"></span>Materials target: <b>approx. $600–$700</b> · not raised</span>
+  <div class="hero-grid">
+    <div class="hero-copy glass">
+      <div class="eyebrow" style="margin-bottom:12px;">STEADY · Student engineering research · Metea Valley High School</div>
+      <h1 class="display serif" id="heroTitle">Holds still.<br>Moves <span style="color:var(--blue-hi)">when it matters.</span></h1>
+      <p class="body" style="max-width:48ch;margin:16px 0 0;">
+        A student-led concept for a <b>sweep-wing VTOL UAV</b> that folds into a pack-able
+        slab and delivers a single <b>emergency-ration pack</b> where roads can't reach.
+        A research concept — not a certified aircraft.
+      </p>
+      <div class="status-strip">
+        <span class="chip-static"><span class="dot" aria-hidden="true"></span><b>Prototype in development</b></span>
+        <span class="chip-static warn"><span class="dot" aria-hidden="true"></span>Materials target <b>≈$650</b> · not raised</span>
+      </div>
     </div>
+    <div class="hero-model glass-sm">
+      <canvas id="heroCanvas" aria-label="Interactive 3D CAD model of the STEADY concept airframe. Drag to orbit." role="application" tabindex="0"></canvas>
+      <div class="hero-model-tag">
+        <span class="panel-tag">Concept CAD model · drag to orbit</span>
+        <span class="panel-tag mono" id="heroWingState">wings out</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-block glass">
     <div class="action-cards">
       <a class="acard" href="log.html">
         <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></span>
@@ -49,7 +60,7 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
       <a class="acard" href="anatomy.html">
         <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg></span>
         <span class="t">Exploded anatomy</span>
-        <span class="d">The 3D concept model: fold the wings, open the bays, bend the camber.</span>
+        <span class="d">The 3D CAD model: sweep the wings, open the bays, inspect every part.</span>
       </a>
       <a class="acard" href="flight.html">
         <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5a2.2 2.2 0 0 0-3.1-3.1L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5-.3.4-.2.9 0 1.3L7 12l-2 2H3l-1 1 3 2 2 3 1-1v-2l2-2 3.9 3.3c.4.3.9.3 1.3 0 .4-.2.6-.6.5-1.1z"/></svg></span>
@@ -72,11 +83,11 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
     <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">The first hour of a rescue decides everything.</h2>
     <p class="body" style="max-width:66ch;margin:18px auto 0;">
       When roads flood or ridgelines collapse, the fastest route to a survivor can be straight up,
-      then straight out. Our mission statement, from the team whiteboard: <b>a search and rescue drone
-      with morphing wings for stability, VTOL and thrust-vectoring stability systems, and a dynamic
-      autonomous system, built for life-saving payload delivery.</b> The concept airframe is sized
-      around a <b>556&nbsp;mm morphing wing</b> and folds into a <b>400 × 300&nbsp;mm slab</b>.
-      The part we can actually test this season is narrower. It is on the <a href="research.html">Research page</a>.
+      then straight out. Our mission, from the team whiteboard: <b>a search-and-rescue drone with
+      sweep-stow wings for stability, VTOL and thrust vectoring, and a dynamic autonomous system,
+      built for life-saving payload delivery.</b> The airframe carries a <b>600&nbsp;mm wing</b> that
+      folds into a <b>≈480&nbsp;mm slab</b>. The part we can actually test this season is narrower —
+      it's on the <a href="research.html">Research page</a>.
     </p>
   </div>
   <div class="duo reveal">
@@ -87,20 +98,21 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
     <div class="fire-copy">
       <h3 class="h3">What it would carry, and why</h3>
       <p class="body" style="font-size:14.5px;">
-        The concept belly bay holds <b>one mission payload</b>: an emergency-ration pack in a
-        66 × 96 × 39&nbsp;mm tray, about 247&nbsp;cm³. There is no catch-all cargo bay and no wasted volume.
-        The airframe is sized around the one payload it is meant for. Bay geometry is a design target, not a tested system.
+        The forward bay holds <b>one mission payload</b>: an emergency-ration pack on a
+        69 × 56&nbsp;mm tray, released through the quarter-turn belly door. No catch-all cargo bay —
+        the airframe is sized around the one payload it is meant for. Bay geometry is a design
+        target, not a tested system.
       </p>
-      <div class="kv"><span class="k">Concept ration bay</span><span class="v mono">247 cm³</span></div>
-      <div class="kv"><span class="k">Bay doors</span><span class="v mono">split, hinged (concept)</span></div>
+      <div class="kv"><span class="k">Payload tray footprint</span><span class="v mono">69 × 56 mm</span></div>
+      <div class="kv"><span class="k">Release</span><span class="v mono">belly door · quarter-turn latch</span></div>
       <div class="kv" style="border-bottom:none;"><span class="k">Build status</span><span class="v mono">prototype in development</span></div>
     </div>
   </div>
   <div class="stat-row reveal" role="list" aria-label="Concept design targets">
-    <div class="stat" role="listitem"><div class="n">556<small>mm</small></div><div class="k">Deployed span · target</div></div>
-    <div class="stat" role="listitem"><div class="n">400×300</div><div class="k">Stowed slab · mm</div></div>
-    <div class="stat" role="listitem"><div class="n">66×96×39</div><div class="k">Ration bay · mm</div></div>
-    <div class="stat" role="listitem"><div class="n">447<small>mm</small></div><div class="k">Rotor envelope · target</div></div>
+    <div class="stat" role="listitem"><div class="n">600<small>mm</small></div><div class="k">Deployed span · target</div></div>
+    <div class="stat" role="listitem"><div class="n">≈480</div><div class="k">Stowed length · mm</div></div>
+    <div class="stat" role="listitem"><div class="n">400<small>mm</small></div><div class="k">Fuselage length</div></div>
+    <div class="stat" role="listitem"><div class="n">19</div><div class="k">Printed CAD parts</div></div>
   </div>
 </section>
 
@@ -110,19 +122,18 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
     <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Origins<span class="spectrum" aria-hidden="true"></span></div>
     <h2 class="h2 serif" style="margin:12px auto 0;max-width:26ch;">Scored out of seven research concepts.</h2>
     <p class="body" style="max-width:62ch;margin:18px auto 0;">
-      STEADY comes from our ISEF engineering log. A <a href="log.html#first-round">first-round brainstorm</a> scored five
-      aerospace and thermal problem statements; the full log widened that to seven, each scored out of 100 to find an unsolved niche. The strongest feed the airframe,
-      and the gaps those concepts left (no redundancy, sensor lag, untested hardware) became our design brief.
+      STEADY comes from our ISEF engineering log: <a href="log.html#first-round">five problem statements</a>
+      scored in a first-round brainstorm, widened to seven, each scored out of 100. The strongest feed the
+      airframe; the gaps they left became our design brief.
     </p>
   </div>
   <div class="duo reveal">
     <div class="fire-copy">
       <h3 class="h3">How the airframe earned its shape</h3>
       <p class="body" style="font-size:14.5px;">
-        Every assembly traces to a scored concept. The morphing wing builds on adaptive compliant
-        mechanisms (96), a lattice that bends camber with no flap gaps. Stability builds on autonomous
-        quadcopter control (94) and Skyprobe thrust vectoring (93). Navigation thinking comes from the
-        EGA-AI forest brief (86). The full reasoning is in the <a href="log.html">engineering log</a>.
+        Every assembly traces to a scored concept. The sweep-stow wing builds on adaptive compliant
+        mechanisms (96); stability on autonomous quadcopter control (94) and Skyprobe thrust vectoring
+        (93); navigation on the EGA-AI forest brief (86). Full reasoning in the <a href="log.html">engineering log</a>.
       </p>
       <div class="kv"><span class="k">Adaptive compliant mechanisms</span><span class="v mono">96</span></div>
       <div class="kv"><span class="k">Autonomous quadcopter control</span><span class="v mono">94</span></div>
@@ -135,8 +146,8 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
   </div>
   <div class="grid3 reveal">
     <div class="glass-sm" style="padding:20px;">
-      <h3 class="h3" style="margin-bottom:8px;">Morphing wings</h3>
-      <p class="body" style="font-size:14px;margin:0;">A compliant lattice bends the camber smoothly instead of using hinged flaps, so there are no gaps. Our opening: beat the sensor-to-actuator lag that risks catastrophic shear.</p>
+      <h3 class="h3" style="margin-bottom:8px;">Sweep-stow wings</h3>
+      <p class="body" style="font-size:14px;margin:0;">One servo drives a rack and two pinions, sweeping both wings 93° about vertical axles into the hull grooves — a 600&nbsp;mm span that packs into a ~480&nbsp;mm slab.</p>
     </div>
     <div class="glass-sm" style="padding:20px;">
       <h3 class="h3" style="margin-bottom:8px;">Redundant autonomy</h3>
@@ -197,17 +208,17 @@ scripts: engine.js drone.js home.js infographics.js streaks.js data.js home-dead
     </a>
     <a class="explore-card" href="anatomy.html">
       <span class="k">System concept</span><span class="t">Exploded anatomy</span>
-      <span class="d">A 35-part 3D concept model: fold-for-stow, payload doors, avionics bay, and a morphing NACA-2412 wing with live camber.</span>
+      <span class="d">The real CAD assembly: 19 printed parts, the sweep-stow wing drive, payload bay and avionics — every part inspectable.</span>
       <span class="go">Open the 3D model →</span>
     </a>
-    <a class="explore-card" href="anatomy.html#morph">
-      <span class="k">System concept</span><span class="t">Morphing wing</span>
-      <span class="d">Drag the camber from −4% to +6% on a NACA-2412 section and watch the thin-airfoil estimates respond.</span>
-      <span class="go">Bend the wing →</span>
+    <a class="explore-card" href="anatomy.html">
+      <span class="k">System concept</span><span class="t">Wing stow drive</span>
+      <span class="d">Run the stow sequence: servo → 14.5&nbsp;mm rack stroke → 14T pinions → both wings sweep 93° into the grooves.</span>
+      <span class="go">Run the stow →</span>
     </a>
     <a class="explore-card" href="flight.html">
       <span class="k">Simulation</span><span class="t">Flight lab</span>
-      <span class="d">An in-browser simulation of the concept: take off, patrol, land, with synthesized motor audio. Illustrative only, not flight-test data.</span>
+      <span class="d">Fly the concept in-browser: WASD to move, sweep the wings mid-flight, drop a ration crate. Illustrative only, not flight-test data.</span>
       <span class="go">Launch the simulation →</span>
     </a>
     <a class="explore-card feature" href="proposals.html">

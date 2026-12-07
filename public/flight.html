@@ -59,6 +59,14 @@
   <canvas id="stageCanvas" class="fly-canvas" aria-label="3D flight yard. Orbit camera: drag to rotate, scroll to zoom. Fly with W A S D, R up, F down." role="application" tabindex="0"></canvas>
   <div class="stage-fade" aria-hidden="true"></div>
 
+  <div id="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <div class="boot-word">STEADY</div>
+      <div class="boot-bar"><span></span></div>
+      <div class="boot-sub">loading CAD model</div>
+    </div>
+  </div>
+
   <div id="webglFail"><div><h2 class="h2">WebGL isn't available</h2><p class="body" style="margin-top:10px;">The flight lab needs hardware 3D. Try a recent Chrome, Edge, Firefox or Safari with hardware acceleration on.</p></div></div>
 
   <div class="stage-head glass-sm">
@@ -76,19 +84,18 @@
       <div><div class="n" id="hudBat">87%</div><div class="k">Battery</div></div>
       <div style="grid-column: span 2;"><div class="n" id="hudMode">GROUND</div><div class="k">Flight mode</div></div>
     </div>
-    <p class="hud-keys" id="hudCtr" style="margin-top:8px;">wings out · props out</p>
+    <p class="hud-keys" id="hudCtr" style="margin-top:8px;">wings out</p>
     <div class="thr-wrap">
       <div class="thr-lbl"><span>Throttle</span><span>0–100</span></div>
       <div class="thr-track"><div class="thr-fill" id="thrFill"></div></div>
     </div>
-    <p class="hud-keys"><b>W A S D</b> move &nbsp;<b>R / Space</b> up &nbsp;<b>F</b> down<br><b>P</b> props &nbsp;<b>G</b> wings &nbsp;<b>X</b> drop &nbsp;<b>Drag</b> orbit</p>
+    <p class="hud-keys"><b>W A S D</b> move (camera-relative) &nbsp;<b>R / Space</b> up &nbsp;<b>F</b> down<br><b>Q / E</b> yaw &nbsp;<b>G</b> wings &nbsp;<b>X</b> drop &nbsp;<b>Drag</b> orbit</p>
   </div>
 
   <div class="fly-tools">
     <div class="seg" role="group" aria-label="Flight commands" style="flex-direction:column;align-items:stretch;border-radius:16px;padding:5px;">
       <button class="btn primary" id="btnTakeoff" style="text-align:left;">Take off</button>
       <button class="btn" id="btnWings" aria-pressed="true" style="text-align:left;">Wings · out</button>
-      <button class="btn" id="btnProps" aria-pressed="true" style="text-align:left;">Props · out</button>
       <button class="btn" id="btnPatrol" aria-pressed="false" style="text-align:left;">Patrol circuit</button>
       <button class="btn" id="btnDrop" style="text-align:left;">Drop payload (X)</button>
       <button class="btn" id="btnLand" style="text-align:left;">Land</button>
@@ -106,7 +113,7 @@
 
   <div class="dock-wrap">
     <div class="dock glass" style="gap:10px;">
-      <span class="mono" style="font-size:11px;color:var(--fg-3);">STEADY · V3 simulation (not test data) · W A S D move · R / Space up · F down</span>
+      <span class="mono" style="font-size:11px;color:var(--fg-3);">STEADY · V3 simulation (not test data) · WASD camera-relative · Q/E yaw · R/Space up · F down</span>
     </div>
   </div>
 </main>
@@ -116,6 +123,7 @@
 
 <script src="assets/js/site.js"></script>
 <script src="assets/js/engine.js"></script>
+<script src="assets/js/models.js"></script>
 <script src="assets/js/drone.js"></script>
 <script src="assets/js/flight.js"></script>
 </body>
