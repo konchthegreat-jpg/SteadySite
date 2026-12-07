@@ -5,11 +5,13 @@
    Wings pivot on 6 mm axles at x=202, y=\u00b123 and rotate about the vertical
    (z) axis through 93\u00b0, stowing chord-flat inside the hull grooves; a servo
    drives a 14.5 mm rack stroke through two 14T pinions for a mirror sweep.
-   The wing section morphs camber (0..CAMBER_MAX of chord) by rebuilding the
-   loft. Four fold-away arms carry tilt rotors: arms fold flat to the deck
-   (front pair aft, rear pair forward over them), pods tilt 0\u201383\u00b0 from
-   vertical lift to forward thrust; discs always clear the wing grooves.
-   Deployed span 600 mm \u00b7 stowed length \u2248 480 mm \u00b7 wing root section 40\u00d720 mm.
+   The wing section is a NACA-2412 (12% thick, max camber at 40% chord);
+   morphing rebuilds the loft with the camber line eased in a narrow band
+   around the 2412's nominal 2% of chord. Four fold-away arms carry tilt
+   rotors: arms fold flat to the deck (front pair aft, rear pair forward
+   over them), pods tilt 0\u201383\u00b0 from vertical lift to forward thrust;
+   discs always clear the wing grooves.
+   Deployed span 600 mm \u00b7 stowed length \u2248 480 mm \u00b7 root section NACA-2412, 40 mm chord.
    CAD meshes load in world assembly position; procedural parts (wings, arms,
    rotors, crate) are built around their own pivot and placed by matrices. */
 (function (global) {
@@ -106,42 +108,62 @@
   const SWEEP_MAX = 93 * Math.PI / 180;   /* z-axis rotation into the hull grooves */
   const ROOT_R = 0.023;                   /* wing root begins at the pivot radius */
   const TIP_R = 0.300;                    /* tip radius from the centreline: 600 mm span */
-  const CHORD = 0.040, CHORD_TIP = 0.032, THICK = 0.020;
-  const CAMBER_MAX = 0.055;               /* morph ceiling: max camber as fraction of chord */
+  const CHORD = 0.040, CHORD_TIP = 0.032;
+  /* NACA-2412: 4-digit series \u2014 t = 12% chord (max thickness at 30% chord),
+     design camber m = 2% of chord with its peak at p = 40% chord. Morphing
+     eases m in a narrow band around that design point. */
+  const NACA_T = 0.12, NACA_P = 0.4;
+  const CAMBER_MIN = 0.012, CAMBER_MAX = 0.028;   /* fraction of chord */
 
-  /* reconstructed wing: rounded 40\u00d720 section lofted spanwise from the pivot.
-     camber (0..1) morphs the section: a parabolic camber line bows the upper
-     surface while the lower surface and thickness stay put. */
+  /* one closed NACA 4-digit section ring, ordered TE -> upper -> LE -> lower
+     -> TE, x in 0..1 (0 = leading edge), y in fractions of chord. Cosine
+     spacing clusters points at the leading edge.
+     Thickness: yt = 5t(0.2969\u221ax \u2212 0.1260x \u2212 0.3516x\u00b2 + 0.2843x\u00b3 \u2212 0.1036x\u2074),
+     the \u22120.1036 coefficient closing the trailing edge. Camber line: two
+     parabolic arcs joined at x = p, with the standard surface construction
+     xu = x \u2212 yt\u00b7sin\u03b8, yu = yc + yt\u00b7cos\u03b8 (\u03b8 = arctan dyc/dx). */
+  function nacaSection(m, t, p, n) {
+    const pt = (j, upper) => {
+      const x = (1 - Math.cos(Math.PI * j / n)) / 2;
+      const x2 = x * x, x3 = x2 * x, x4 = x3 * x;
+      const yt = 5 * t * (0.2969 * Math.sqrt(x) - 0.1260 * x - 0.3516 * x2 + 0.2843 * x3 - 0.1036 * x4);
+      const yc = x < p
+        ? m / (p * p) * (2 * p * x - x2)
+        : m / ((1 - p) * (1 - p)) * ((1 - 2 * p) + 2 * p * x - x2);
+      const dy = x < p
+        ? 2 * m / (p * p) * (p - x)
+        : 2 * m / ((1 - p) * (1 - p)) * (p - x);
+      const th = Math.atan(dy);
+      const off = yt * Math.sin(th);
+      return [x + (upper ? -off : off), yc + (upper ? 1 : -1) * yt * Math.cos(th)];
+    };
+    const ring = [];
+    for (let j = n; j >= 0; j--) ring.push(pt(j, true));   /* TE -> LE, upper */
+    for (let j = 1; j <= n; j++) ring.push(pt(j, false));  /* LE -> TE, lower */
+    return ring;   /* ring[0] == ring[2n] at the closed trailing edge */
+  }
+
+  /* reconstructed wing: NACA-2412 section lofted spanwise from the pivot.
+     LE faces the nose (-x); camber (0..1) maps to m in the narrow
+     [CAMBER_MIN, CAMBER_MAX] band around the 2412's 2% design camber. */
   function wingGeoLocal(camber) {
     const g = new Geo();
-    const N = 20, SEGS = 8;
-    const cFrac = (camber || 0) * CAMBER_MAX;
-    const outline = (hc, mLoc) => {
-      const pts = [];
-      const k = 0.45;
-      for (let i = 0; i < N; i++) {
-        const a = i / N * Math.PI * 2;
-        const ca = Math.cos(a), sa = Math.sin(a);
-        let hy = THICK / 2 * Math.sign(sa) * Math.pow(Math.abs(sa), k);
-        if (mLoc > 0 && sa >= 0) {
-          const u = (ca + 1) / 2;             /* 0 leading edge .. 1 trailing edge */
-          hy += 4 * mLoc * u * (1 - u) * Math.pow(Math.abs(sa), k);
-        }
-        pts.push([hc * Math.sign(ca) * Math.pow(Math.abs(ca), k), hy]);
-      }
-      return pts;
-    };
+    const N = 16, SEGS = 10;
+    const m = lerp(CAMBER_MIN, CAMBER_MAX, clamp(camber || 0, 0, 1));
     const rows = [];
     for (let s = 0; s <= SEGS; s++) {
       const t = s / SEGS;
       const r = lerp(ROOT_R, TIP_R, t);
-      const hc = lerp(CHORD, CHORD_TIP, t) / 2;
-      rows.push({ r, pts: outline(hc, cFrac * (hc / (CHORD / 2))) });
+      const hc = lerp(CHORD, CHORD_TIP, t) / 2;   /* half chord, LE at -hc */
+      rows.push({
+        r,
+        pts: nacaSection(m, NACA_T, NACA_P, N).map(([u, y]) => [hc * (2 * u - 1), y * 2 * hc])
+      });
     }
     for (let s = 0; s < SEGS; s++) {
       const A = rows[s], B = rows[s + 1];
-      for (let j = 0; j < N; j++) {
-        const j2 = (j + 1) % N;
+      for (let j = 0; j < 2 * N; j++) {
+        const j2 = (j + 1) % (2 * N);
         g.quad(
           [A.pts[j][0], A.pts[j][1], A.r], [A.pts[j2][0], A.pts[j2][1], A.r],
           [B.pts[j2][0], B.pts[j2][1], B.r], [B.pts[j][0], B.pts[j][1], B.r]
@@ -149,7 +171,7 @@
       }
     }
     const T = rows[SEGS];
-    for (let j = 1; j < N - 1; j++) {
+    for (let j = 1; j < 2 * N - 1; j++) {
       g.tri([T.pts[0][0], T.pts[0][1], T.r], [T.pts[j + 1][0], T.pts[j + 1][1], T.r], [T.pts[j][0], T.pts[j][1], T.r]);
     }
     return g;
@@ -164,7 +186,29 @@
      never enter the wing grooves at mid-hull height. */
   const ARM_HINGE_Y_F = 0.040, ARM_HINGE_Y_R = 0.052;
   const ARM_HINGE_Z = 0.026, ARM_X_F = 0.075, ARM_X_R = 0.310;
-  const POD_Z = 0.110, PROP_R = 0.052;
+  const POD_Z = 0.110, PROP_R = 0.036;   /* 72 mm prop disc */
+
+  /* one tapered, twisted prop blade along ±x: chord shrinks toward the tip
+     and the section twists about the long axis (more pitch at the root). */
+  function bladeGeo(sign, r0, r1, c0, c1, th, tw0, tw1, y) {
+    const g = new Geo();
+    const station = (r, c, tw) => {
+      const hz = c / 2, hy = th / 2;
+      return [[-hz, -hy], [hz, -hy], [hz, hy], [-hz, hy]].map(([z, yy]) => [
+        sign * r,
+        y + yy * Math.cos(tw) - z * Math.sin(tw),
+        yy * Math.sin(tw) + z * Math.cos(tw)
+      ]);
+    };
+    const A = station(r0, c0, tw0), B = station(r1, c1, tw1);
+    for (let i = 0; i < 4; i++) {
+      const i2 = (i + 1) % 4;
+      g.quad(A[i], A[i2], B[i2], B[i]);
+    }
+    g.quad(B[0], B[3], B[2], B[1]);   /* tip cap */
+    g.quad(A[0], A[1], A[2], A[3]);   /* root cap */
+    return g;
+  }
 
   function armGeo(pylon) {
     const g = new Geo();
@@ -176,11 +220,13 @@
 
   function rotorGeo() {
     const g = new Geo();
-    g.merge(boxGeo(0.022, 0.018, 0.022, 0, 0.004, 0));            /* nacelle pod */
-    g.merge(boxGeo(0.012, 0.007, 0.012, 0, 0.015, 0));            /* motor cap */
-    g.merge(boxGeo(0.014, 0.004, 0.014, 0, 0.019, 0));            /* hub */
-    g.merge(boxGeo(0.098, 0.0026, 0.013, PROP_R * 0.94, 0.022, 0));  /* blade → +x */
-    g.merge(boxGeo(0.098, 0.0026, 0.013, -PROP_R * 0.94, 0.022, 0)); /* blade → −x */
+    g.merge(boxGeo(0.014, 0.012, 0.014, 0, 0, 0));         /* slim nacelle pod */
+    g.merge(boxGeo(0.009, 0.006, 0.009, 0, 0.008, 0));     /* motor can */
+    g.merge(boxGeo(0.007, 0.003, 0.007, 0, 0.0122, 0));    /* hub */
+    g.merge(bladeGeo(1, 0.008, PROP_R, 0.0105, 0.005, 0.0020, 0.36, 0.10, 0.0135));
+    g.merge(bladeGeo(-1, 0.008, PROP_R, 0.0105, 0.005, 0.0020, 0.36, 0.10, 0.0135));
+    g.merge(boxGeo(0.0045, 0.004, 0.0045, 0, 0.017, 0));   /* spinner base */
+    g.merge(boxGeo(0.0025, 0.0025, 0.0025, 0, 0.0202, 0)); /* spinner tip */
     return g;
   }
 
@@ -229,18 +275,18 @@
     /* reconstructed wings (geometry local: pivot at origin, span along +z) */
     const wingR = addPart({
       id: 'WingR', name: 'Wing panel \u00b7 starboard', group: 'airframe',
-      desc: 'Reconstructed wing panel \u2014 40\u00d720 mm root section, 600 mm deployed span. Rotates 93\u00b0 about the vertical pivot axle and stows chord-flat inside the hull grooves.',
-      dims: '254 mm panel \u00b7 40\u00d720 root',
+      desc: 'Reconstructed wing panel \u2014 NACA-2412 section, 40 mm root chord (12% thick), 600 mm deployed span. Rotates 93\u00b0 about the vertical pivot axle and stows chord-flat inside the hull grooves.',
+      dims: '254 mm panel \u00b7 NACA-2412 root',
       anchor: [PIVOT[0], PIVOT[1], PIVOT[2]],
       ex: [0.04, 0.07, 0.15], win: [0.14, 0.38]
-    }, wingGeoLocal(), { color: C.wing, twoSided: true });
+    }, wingGeoLocal(0.5), { color: C.wing, twoSided: true });
     const wingL = addPart({
       id: 'WingL', name: 'Wing panel \u00b7 port', group: 'airframe',
       desc: 'Mirror wing panel; shares one sweep state and the single rack drive.',
-      dims: '254 mm panel \u00b7 40\u00d720 root',
+      dims: '254 mm panel \u00b7 NACA-2412 root',
       anchor: [PIVOT[0], PIVOT[1], -PIVOT[2]],
       ex: [0.04, 0.07, -0.15], win: [0.14, 0.38]
-    }, wingGeoLocal(), { color: C.wing, twoSided: true });
+    }, wingGeoLocal(0.5), { color: C.wing, twoSided: true });
 
     /* quad VTOL: four fold-away tilt arms carrying two-blade rotors.
        Arms fold flat to the deck (front pair swings aft, rear pair forward,
@@ -265,8 +311,8 @@
       }, armGeo(hy - 0.037), { color: C.graphite });
       const rotor = addPart({
         id: 'Rotor' + c.id, name: 'Tilt rotor · ' + posName, group: 'vtol',
-        desc: 'Two-blade rotor on a tilting pod — discs horizontal for VTOL hover, pitching forward to drive wing-borne cruise. Concept geometry.',
-        dims: '104 mm disc · tilt 0–83°',
+        desc: 'Two-blade rotor on a slim tilting pod — discs horizontal for VTOL hover, pitching forward to drive wing-borne cruise. Concept geometry.',
+        dims: '72 mm disc · tilt 0–83°',
         anchor: [0, 0, 0], ex: [0, 0, 0], win: [0, 0],
         manual: true
       }, rotorGeo(), { color: C.graphite });
@@ -327,7 +373,7 @@
     }
 
     /* ---------- state ---------- */
-    const state = { explode: 0, sweep: 0, doors: 0, xray: false, spin: 0, spinAngle: 0, props: 0, tilt: 0, camber: 0 };
+    const state = { explode: 0, sweep: 0, doors: 0, xray: false, spin: 0, spinAngle: 0, props: 0, tilt: 0, camber: 0.5 };
 
     function sweepAngle() { return SWEEP_MAX * smooth01(state.sweep); }
 
@@ -491,6 +537,6 @@
 
   global.SteadyDrone = {
     load, buildDrone, aero, colors: C,
-    dims: { sweepMax: SWEEP_MAX, pivot: PIVOT, camberMax: CAMBER_MAX, propR: PROP_R, tiltMax: 1.45 }
+    dims: { sweepMax: SWEEP_MAX, pivot: PIVOT, camberMin: CAMBER_MIN, camberMax: CAMBER_MAX, camberNominal: 0.5, propR: PROP_R, tiltMax: 1.45 }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

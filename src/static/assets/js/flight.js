@@ -23,7 +23,7 @@
     yaw: 0.6, pitch: 0, roll: 0, throttle: 0, bat: 87, wp: 0,
     wingT: 0, sweepCur: 0, gliding: false, msg: '', msgT: 0,
     doorT: 0, doorCur: 0, payload: 2, doorTimer: 0,
-    camberT: 0.35, camber: 0.35, propsCur: 0, tiltCur: 0
+    camberT: 0.5, camber: 0.5, propsCur: 0, tiltCur: 0
   };
   const PATROL = [[2.2, 1.3, 2.2], [2.2, 1.3, -2.2], [-2.2, 1.3, -2.2], [-2.2, 1.3, 2.2]];
   const keys = {};
@@ -206,7 +206,7 @@
     const cv = $('wingCamberVal'), ca = $('wingAeroVal'), ct = $('wingTiltVal');
     if (cv) cv.textContent = Math.round(S.camber * 100) + '%';
     if (ca) {
-      const a = SD.aero(S.camber * SD.dims.camberMax);
+      const a = SD.aero(lerp(SD.dims.camberMin, SD.dims.camberMax, S.camber));
       ca.textContent = 'Cl,0 ' + a.cl0.toFixed(2) + ' \u00b7 Cl,max ' + a.clMax.toFixed(2) + ' \u00b7 stall ' + Math.round(a.stallDeg) + '\u00b0';
     }
     if (ct) ct.textContent = Math.round(S.tiltCur / 1.45 * 83) + '\u00b0';
@@ -260,14 +260,14 @@
       const fl = Math.hypot(fx, fz) || 1;
       fx /= fl; fz /= fl;
       const rx = -fz, rz = fx;                       /* screen-right on the ground plane */
-      const accel = 0.9;
+      const accel = 1.6;
       S.vel[0] += (inputF * fx + inputR * rx) * accel * dt;
       S.vel[2] += (inputF * fz + inputR * rz) * accel * dt;
       /* drag */
-      const drag = S.gliding ? 0.82 : 0.45;
+      const drag = S.gliding ? 0.82 : 0.55;
       S.vel[0] *= Math.pow(drag, dt); S.vel[2] *= Math.pow(drag, dt);
-      /* yaw: manual Q/E, else the nose eases toward travel */
-      S.yaw += inputYaw * 1.8 * dt;
+      /* yaw: manual Q/E (E yaws right on screen), else the nose eases toward travel */
+      S.yaw -= inputYaw * 2.2 * dt;
       if (!inputYaw && hspeed > 0.12) {
         const target = Math.atan2(-S.vel[2], S.vel[0]);
         let d = target - S.yaw;
@@ -276,7 +276,7 @@
         S.yaw += clamp(d, -1.6 * dt, 1.6 * dt);
       }
       if (!S.gliding) {
-        S.vel[1] = clamp(S.vel[1] + inputU * 1.1 * dt, -0.9, 0.9);
+        S.vel[1] = clamp(S.vel[1] + inputU * 1.6 * dt, -0.9, 0.9);
         if (inputU === 0 && S.alt > 0.02) S.vel[1] *= Math.pow(0.3, dt);
       }
     } else if (S.mode === 'patrol') {
@@ -461,7 +461,10 @@
 
     const root = M4.compose(
       M4.T(S.pos[0], GY + S.alt, S.pos[2]),
-      M4.compose(M4.Ry(S.yaw), M4.compose(M4.Rx(S.pitch), M4.Rz(S.roll)))
+      /* nose is at model -x, so the yaw root turns it through +π; the fuselage
+         runs along x and the span along z, so pitch is about z (nose up = +)
+         and roll is about x (banking right dips the screen-right wing) */
+      M4.compose(M4.Ry(S.yaw + Math.PI), M4.compose(M4.Rz(-S.pitch), M4.Rx(-S.roll)))
     );
     for (const p of drone.parts) p.model = M4.mul(root, p.model);
 

@@ -31,7 +31,7 @@ public/               BUILT SITE. This is what gets deployed. Do not edit by han
 
 ### 3D model pipeline
 
-The 19 STL parts are converted once with `python3 tools/convert_stl.py src/static/assets/stl src/static/assets/models` (welded, axes mapped so x = length, y = up, z = span right, scaled mm → m). `models.js` fetches the `.smb` files and chunks any mesh above the 65,535-vertex WebGL limit; `drone.js` assembles the parts in their CAD positions, colors them by module, and adds the procedural systems: the morphing wing (600 mm span, 93° sweep about the vertical pivot axles in M3, camber rebuilt on demand) and four fold-away tilt arms with two-blade rotors that act as the VTOL — arms stow flat to the deck without overlapping the wing grooves, pods tilt 0–83° between hover and forward cruise.
+The 19 STL parts are converted once with `python3 tools/convert_stl.py src/static/assets/stl src/static/assets/models` (welded, axes mapped so x = length, y = up, z = span right, scaled mm → m). `models.js` fetches the `.smb` files and chunks any mesh above the 65,535-vertex WebGL limit; `drone.js` assembles the parts in their CAD positions, colors them by module, and adds the procedural systems: the morphing wing (600 mm span, true NACA-2412 section with the camber morph limited to a ±0.8%-of-chord band around the 2412's 2% design point, 93° sweep about the vertical pivot axles in M3) and four fold-away tilt arms with compact 72 mm two-blade rotors that act as the VTOL — arms stow flat to the deck without overlapping the wing grooves, pods tilt 0–83° between hover and forward cruise.
 
 Edit files in `src/`, never in `public/`. The build overwrites `public/`.
 

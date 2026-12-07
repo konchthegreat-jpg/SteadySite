@@ -33,10 +33,10 @@
   </a>
   <nav class="links" aria-label="Primary">
     <a href="index.html">Home</a>
-    <a href="research.html">Research</a>
-    <a href="log.html">Engineering log</a>
     <a href="anatomy.html" aria-current="page">Anatomy</a>
     <a href="flight.html">Flight lab</a>
+    <a href="log.html">Engineering log</a>
+    <a href="research.html">Research</a>
     <a href="proposals.html" class="tab-new">Proposals</a>
   </nav>
   <div class="right">
@@ -48,10 +48,10 @@
 </header>
 <nav class="mobile-menu" id="mobileMenu" aria-label="Primary (mobile)">
   <a href="index.html">Home <span>Overview</span></a>
-  <a href="research.html">Research <span>Question &amp; method</span></a>
-  <a href="log.html">Engineering log <span>7 concepts · 9 whiteboards</span></a>
   <a href="anatomy.html" aria-current="page">Anatomy <span>3D concept model</span></a>
   <a href="flight.html">Flight lab <span>Simulation</span></a>
+  <a href="log.html">Engineering log <span>7 concepts · 9 whiteboards</span></a>
+  <a href="research.html">Research <span>Question &amp; method</span></a>
   <a href="proposals.html">Proposals <span>Funding · budget · timeline</span></a>
 </nav>
 
@@ -83,7 +83,7 @@
       <div><div class="n" id="driveRackVal">0.0</div><div class="k">Rack stroke · mm</div></div>
       <div><div class="n" id="drivePinionVal">0°</div><div class="k">Pinion turn</div></div>
     </div>
-    <p class="morph-note">Wings rotate about the vertical z-axis axles at x=202, y=±23 and stow chord-flat inside the 40×20&nbsp;mm hull grooves, tips ending just past the V-tail. Stow runs only from the docked airframe.</p>
+    <p class="morph-note">Wings are NACA-2412 sections (40&nbsp;mm root chord, 12% thick). They rotate about the vertical z-axis axles at x=202, y=±23 and stow chord-flat inside the hull grooves, tips ending just past the V-tail. Stow runs only from the docked airframe.</p>
     <div class="chip-row">
       <button class="chip" id="btnFocusWing">Focus wing</button>
       <button class="chip" id="btnFocusDrive">Focus drive</button>
@@ -128,8 +128,8 @@
     </div>
     <div class="morph-row" style="margin-top:8px;">
       <span class="row-lbl">Wing camber</span>
-      <input type="range" class="ios" id="camberRange" min="0" max="1000" value="350" aria-label="Wing camber morph">
-      <span class="mono row-val" id="camberVal">35%</span>
+      <input type="range" class="ios" id="camberRange" min="0" max="1000" value="500" aria-label="Wing camber morph">
+      <span class="mono row-val" id="camberVal">50%</span>
     </div>
     <p class="panel-sub" style="margin-top:8px;">Scrub to run the full stow: the sled slides forward, the pinions turn, and both wings sweep 93° about their vertical axles into the hull grooves. <b>Stow runs only from the docked airframe.</b> Camber morphs the wing section for more or less lift.</p>
     </div>
