@@ -27,6 +27,7 @@
     explode: { cur: 0, target: 0, vel: 0 },
     sweep: { cur: 0, target: 0 },
     doors: { cur: 0, target: 0 },
+    props: { cur: 0, target: 0 },
     labels: true,
     xray: false,
     selected: null,
@@ -88,6 +89,7 @@
   SD.load().then((d) => {
     drone = d;
     drone.ensureMeshes(R);
+    drone.setCamber(Number(camberRange.value) / 1000);
     drone.update(0.016);
     buildPartList();
     LABELLED.forEach((id) => {
@@ -145,6 +147,18 @@
     ui.sweep.cur = ui.sweep.target = sweepRange.value / 1000;
   });
   sweepRange.addEventListener('change', () => { sweepScrub = false; });
+  const camberRange = $('camberRange'), camberVal = $('camberVal');
+  camberRange.addEventListener('input', () => {
+    drone.setCamber(Number(camberRange.value) / 1000);
+    camberRange.style.setProperty('--fill', (camberRange.value / 10) + '%');
+    camberVal.textContent = Math.round(camberRange.value / 10) + '%';
+  });
+  $('btnProps').addEventListener('click', (e) => {
+    const on = ui.props.target < 0.5;
+    ui.props.target = on ? 1 : 0;
+    e.currentTarget.classList.toggle('on', on);
+    e.currentTarget.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 
   function docked() { return ui.explode.cur < 0.06 && ui.doors.cur < 0.1; }
 
@@ -164,6 +178,7 @@
 
   $('btnAssemble').addEventListener('click', () => {
     setTarget(ui.explode, 0, 0); setTarget(ui.sweep, 0); setTarget(ui.doors, 0);
+    ui.props.target = 0; $('btnProps').classList.remove('on'); $('btnProps').setAttribute('aria-pressed', 'false');
   });
   $('btnExplode').addEventListener('click', () => { setTarget(ui.explode, 1, 0.4); });
 
@@ -251,7 +266,7 @@
   });
 
   /* ---------------- labels ---------------- */
-  const LABELLED = ['M1', 'M2', 'M3', 'M4', 'M5', 'V_tail', 'WingR', 'Hatch', 'Rack', 'Pinion_R', 'Door', 'Tray_Uno', 'Axle_R'];
+  const LABELLED = ['M1', 'M2', 'M3', 'M4', 'M5', 'V_tail', 'WingR', 'Hatch', 'Rack', 'Pinion_R', 'Door', 'Tray_Uno', 'Axle_R', 'RotorFR'];
   const labelsHost = $('labels');
   const labels = [];
 
@@ -298,9 +313,11 @@
     stepValue(ui.explode, dt, 5.2, reduced ? 1 : 0.86);
     stepValue(ui.sweep, dt, 5.0, 1);
     stepValue(ui.doors, dt, 6.0, 1);
+    stepValue(ui.props, dt, 5.0, 1);
     drone.setExplode(ui.explode.cur);
     drone.setSweep(ui.sweep.cur);
     drone.setDoors(ui.doors.cur);
+    drone.setProps(ui.props.cur);
     drone.update(dt);
     if (ui.isolate && ui.selected) applyIsolate();
     syncUI();

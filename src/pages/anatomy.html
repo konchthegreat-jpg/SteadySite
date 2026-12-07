@@ -79,7 +79,12 @@ scripts: engine.js models.js drone.js anatomy.js
       <input type="range" class="ios" id="sweepRange" min="0" max="1000" value="0" aria-label="Wing sweep angle">
       <span class="mono row-val" id="sweepVal">0°</span>
     </div>
-    <p class="panel-sub" style="margin-top:8px;">Scrub to run the full stow: the sled slides forward, the pinions turn, and both wings sweep 93° about their vertical axles into the hull grooves. <b>Stow runs only from the docked airframe.</b></p>
+    <div class="morph-row" style="margin-top:8px;">
+      <span class="row-lbl">Wing camber</span>
+      <input type="range" class="ios" id="camberRange" min="0" max="1000" value="350" aria-label="Wing camber morph">
+      <span class="mono row-val" id="camberVal">35%</span>
+    </div>
+    <p class="panel-sub" style="margin-top:8px;">Scrub to run the full stow: the sled slides forward, the pinions turn, and both wings sweep 93° about their vertical axles into the hull grooves. <b>Stow runs only from the docked airframe.</b> Camber morphs the wing section for more or less lift.</p>
     </div>
   </div>
   </div>
@@ -94,6 +99,7 @@ scripts: engine.js models.js drone.js anatomy.js
       </div>
       <button class="btn" id="btnStow" aria-pressed="false">Stow</button>
       <button class="btn" id="btnDoors" aria-pressed="false">Doors</button>
+      <button class="btn" id="btnProps" aria-pressed="false">Props</button>
       <button class="btn small on" id="btnLabels" aria-pressed="true">Labels</button>
       <button class="btn small" id="btnXray" aria-pressed="false">X-ray</button>
       <button class="btn small" id="btnPanels" aria-pressed="true" title="Restore hidden panels">Panels</button>

@@ -48,7 +48,12 @@
     if (!orbit.userInteracting) orbit.set({ yaw: st.yaw + dt * 0.12 });
     const sweep = sweepTarget(t);
     drone.setSweep(sweep);
-    if (wingStateEl) wingStateEl.textContent = sweep > 0.5 ? 'wings stowed' : 'wings out';
+    /* complementary morph: as the wings stow, the four tilt rotors fold out
+       into the quad VTOL configuration; as they deploy, the props stow away */
+    drone.setProps(sweep);
+    drone.setTilt(0.16 * sweep);
+    drone.setSpin(sweep > 0.5 ? 0.55 : 0);
+    if (wingStateEl) wingStateEl.textContent = sweep > 0.5 ? 'wings stowed · rotors out' : 'wings out';
 
     R.setLightDir(E.V3.norm([-0.4, 0.9, 0.5]));
     R.render(drone.parts, cam, [0, 0, 0, 0]);

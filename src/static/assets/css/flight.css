@@ -22,6 +22,15 @@
 
 .dock-wrap { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 12; display: flex; justify-content: center; }
 .fly-tools { position: absolute; bottom: 84px; left: 22px; z-index: 11; }
+.tool-tabs { border-radius: 999px; padding: 4px; }
+.tool-tabs button { font-size: 11.5px; }
+.wing-row { display: flex; align-items: center; gap: 10px; }
+.wing-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); white-space: nowrap; }
+.wing-row .ios { flex: 1; }
+.wing-val { font-size: 12px; color: var(--fg); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+.wing-note { margin: 0; font-size: 11px; line-height: 1.5; color: var(--fg-3); }
+.wing-aero { margin: 0; font-size: 10.5px; color: var(--fg-2); letter-spacing: .03em; }
+.wing-aero b { color: var(--blue-hi); font-weight: 600; }
 
 .touchpad { position: absolute; right: 22px; bottom: 84px; z-index: 11; display: none;
   grid-template-columns: repeat(3, 54px); grid-auto-rows: 54px; gap: 8px; padding: 12px; border-radius: 18px; }

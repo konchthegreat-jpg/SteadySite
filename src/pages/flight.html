@@ -46,13 +46,27 @@ scripts: engine.js models.js drone.js flight.js
   </div>
 
   <div class="fly-tools">
-    <div class="seg" role="group" aria-label="Flight commands" style="flex-direction:column;align-items:stretch;border-radius:16px;padding:5px;">
+    <div class="seg tool-tabs" id="toolTabs" role="group" aria-label="Control tabs" style="margin-bottom:8px;">
+      <button type="button" data-t="flight" class="on">Flight</button>
+      <button type="button" data-t="wing">Wing morphing</button>
+    </div>
+    <div class="seg" id="toolsFlight" role="group" aria-label="Flight commands" style="flex-direction:column;align-items:stretch;border-radius:16px;padding:5px;">
       <button class="btn primary" id="btnTakeoff" style="text-align:left;">Take off</button>
       <button class="btn" id="btnWings" aria-pressed="true" style="text-align:left;">Wings · out</button>
       <button class="btn" id="btnPatrol" aria-pressed="false" style="text-align:left;">Patrol circuit</button>
       <button class="btn" id="btnDrop" style="text-align:left;">Drop payload (X)</button>
       <button class="btn" id="btnLand" style="text-align:left;">Land</button>
       <button class="btn" id="btnSound" aria-pressed="false" style="text-align:left;">Sound&nbsp;·&nbsp;off</button>
+    </div>
+    <div class="seg" id="toolsWing" role="group" aria-label="Wing morphing controls" hidden style="flex-direction:column;align-items:stretch;gap:10px;border-radius:16px;padding:12px 14px;min-width:228px;">
+      <div class="wing-row">
+        <label for="camberRange" class="wing-lbl">Wing camber</label>
+        <input type="range" class="ios" id="camberRange" min="0" max="1000" value="350" aria-label="Wing camber">
+        <span class="mono wing-val" id="wingCamberVal">35%</span>
+      </div>
+      <p class="wing-note">Morphing the section: more camber lifts earlier and sinks slower in the glide.</p>
+      <div class="mono wing-aero" id="wingAeroVal">—</div>
+      <div class="mono wing-aero">Rotor tilt <b id="wingTiltVal">0°</b> · follows airspeed</div>
     </div>
   </div>
 
@@ -66,7 +80,7 @@ scripts: engine.js models.js drone.js flight.js
 
   <div class="dock-wrap">
     <div class="dock glass" style="gap:10px;">
-      <span class="mono" style="font-size:11px;color:var(--fg-3);">STEADY · V3 simulation (not test data) · WASD camera-relative · Q/E yaw · R/Space up · F down</span>
+      <span class="mono" style="font-size:11px;color:var(--fg-3);">STEADY · V3 simulation (not test data) · tilt-rotor VTOL · WASD camera-relative · G wings · camber in the Wing tab</span>
     </div>
   </div>
 </main>

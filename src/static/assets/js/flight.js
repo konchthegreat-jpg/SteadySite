@@ -22,7 +22,8 @@
     mode: 'ground', alt: 0, pos: [0, 0, 0], vel: [0, 0, 0],
     yaw: 0.6, pitch: 0, roll: 0, throttle: 0, bat: 87, wp: 0,
     wingT: 0, sweepCur: 0, gliding: false, msg: '', msgT: 0,
-    doorT: 0, doorCur: 0, payload: 2, doorTimer: 0
+    doorT: 0, doorCur: 0, payload: 2, doorTimer: 0,
+    camberT: 0.35, camber: 0.35, propsCur: 0, tiltCur: 0
   };
   const PATROL = [[2.2, 1.3, 2.2], [2.2, 1.3, -2.2], [-2.2, 1.3, -2.2], [-2.2, 1.3, 2.2]];
   const keys = {};
@@ -62,6 +63,22 @@
     if (k === 'x' && !e.repeat) dropPayload();
     else if (k === 'g' && !e.repeat) setWings(S.wingT < 0.5);
   });
+  /* Wing morphing tab: camber slider + tab switching */
+  const toolTabs = $('toolTabs');
+  if (toolTabs) {
+    toolTabs.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-t]');
+      if (!b) return;
+      toolTabs.querySelectorAll('button').forEach((o) => o.classList.toggle('on', o === b));
+      $('toolsFlight').hidden = b.dataset.t !== 'flight';
+      $('toolsWing').hidden = b.dataset.t !== 'wing';
+    });
+  }
+  const camberRange = $('camberRange');
+  if (camberRange) {
+    camberRange.addEventListener('input', () => { S.camberT = Number(camberRange.value) / 1000; });
+    camberRange.disabled = true;
+  }
   $('btnTakeoff').addEventListener('click', () => {
     if (S.mode !== 'ground') return;
     if (S.wingT > 0.5) setWings(false);
@@ -186,6 +203,13 @@
     hud.mode.textContent = (S.gliding ? 'GLIDE \u00b7 ' : '') + S.mode.toUpperCase();
     hud.bat.textContent = Math.round(S.bat) + '%';
     hud.thr.style.width = Math.round(S.throttle * 100) + '%';
+    const cv = $('wingCamberVal'), ca = $('wingAeroVal'), ct = $('wingTiltVal');
+    if (cv) cv.textContent = Math.round(S.camber * 100) + '%';
+    if (ca) {
+      const a = SD.aero(S.camber * SD.dims.camberMax);
+      ca.textContent = 'Cl,0 ' + a.cl0.toFixed(2) + ' \u00b7 Cl,max ' + a.clMax.toFixed(2) + ' \u00b7 stall ' + Math.round(a.stallDeg) + '\u00b0';
+    }
+    if (ct) ct.textContent = Math.round(S.tiltCur / 1.45 * 83) + '\u00b0';
     if (hud.ctr) {
       const wings = S.wingT < 0.5 ? 'wings out' : 'wings stowed';
       const touch = ['w', 'a', 's', 'd'].filter((k) => keys[k]).join(' ').toUpperCase();
@@ -204,8 +228,9 @@
     const inputU = ((keys.r || keys[' ']) ? 1 : 0) - (keys.f ? 1 : 0);
     const inputYaw = (keys.e ? 1 : 0) - (keys.q ? 1 : 0);
 
-    /* wing sweep follows its target */
+    /* wing sweep and morph-camber follow their targets */
     S.sweepCur += (S.wingT - S.sweepCur) * clamp(2.6 * dt, 0, 1);
+    S.camber += (S.camberT - S.camber) * clamp(2.2 * dt, 0, 1);
     const wingsOut = S.wingT < 0.25;
 
     let thrTarget = 0;
@@ -222,10 +247,11 @@
       S.vel[0] *= Math.pow(0.2, dt); S.vel[2] *= Math.pow(0.2, dt);
     } else if (S.mode === 'manual') {
       const hspeed = Math.hypot(S.vel[0], S.vel[2]);
-      S.gliding = wingsOut && inputF > 0 && S.alt > 0.3 && hspeed > 0.55;
+      /* morphed camber: more camber -> earlier glide engagement, flatter sink */
+      S.gliding = wingsOut && inputF > 0 && S.alt > 0.3 && hspeed > 0.55 - S.camber * 0.12;
       if (S.gliding) {
         thrTarget = 0.14;
-        S.vel[1] += ((-0.055) - S.vel[1]) * clamp(1.8 * dt, 0, 1);
+        S.vel[1] += ((-(0.062 - S.camber * 0.022)) - S.vel[1]) * clamp(1.8 * dt, 0, 1);
       } else {
         thrTarget = 0.5 + Math.max(0, inputU) * 0.25;
       }
@@ -283,6 +309,13 @@
     }
     S.throttle = lerp(S.throttle, thrTarget, clamp(4 * dt, 0, 1));
     S.bat = Math.max(5, S.bat - dt * (0.02 + S.throttle * 0.09));
+
+    /* the four tilt rotors are the VTOL: they fold out for any airborne
+       mode and pitch forward with airspeed (full forward in the glide) */
+    const propsT = (S.mode === 'ground' || (S.mode === 'land' && S.alt < 0.06)) ? 0 : 1;
+    S.propsCur += (propsT - S.propsCur) * clamp(2.4 * dt, 0, 1);
+    const tiltT = S.gliding ? 1 : clamp(Math.hypot(S.vel[0], S.vel[2]) / 1.3, 0, 0.5);
+    S.tiltCur += (tiltT - S.tiltCur) * clamp(2.4 * dt, 0, 1);
 
     /* integrate */
     if (S.mode !== 'ground') {
@@ -386,11 +419,13 @@
     drone.ensureMeshes(R);
     drone.update(0.016);
     drone.setExplode(0); drone.setStow(0); drone.setDoors(0);
+    drone.setProps(0); drone.setCamber(S.camber);
     GY = drone.groundY();
     cam.target = [0, GY + 0.05, 0];
     orbitCam.set({ target: [0, GY + 0.05, 0] });
     buildEnv();
     $('btnWings').disabled = false;
+    if (camberRange) camberRange.disabled = false;
     const boot = document.getElementById('boot');
     if (boot) boot.classList.add('done');
   }).catch((err) => {
@@ -417,6 +452,10 @@
 
     drone.setSweep(S.sweepCur);
     drone.setDoors(S.doorCur);
+    drone.setProps(S.propsCur);
+    drone.setTilt(S.tiltCur);
+    drone.setCamber(S.camber);
+    drone.setSpin(S.mode === 'ground' ? 0 : 0.18 + S.throttle * 0.85);
     drone.update(dt);
     updateDynamics(dt, now / 1000);
 

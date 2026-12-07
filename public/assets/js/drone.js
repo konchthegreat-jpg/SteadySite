@@ -1,13 +1,17 @@
 /* STEADY drone \u2014 the real CAD assembly (welded STL meshes) + reconstructed
-   wing, part registry, explode / stow state.
-   Axes: x forward (nose +x), y up, z right (span). Units: metres.
+   morphing wing and quad tilt-rotor VTOL, part registry, explode / stow state.
+   Axes: x from nose (x=0) aft, y up, z right (span). Units: metres.
    Airframe: five printed modules M1..M5 (400 mm body) + bolt-on V-tail.
    Wings pivot on 6 mm axles at x=202, y=\u00b123 and rotate about the vertical
    (z) axis through 93\u00b0, stowing chord-flat inside the hull grooves; a servo
    drives a 14.5 mm rack stroke through two 14T pinions for a mirror sweep.
+   The wing section morphs camber (0..CAMBER_MAX of chord) by rebuilding the
+   loft. Four fold-away arms carry tilt rotors: arms fold flat to the deck
+   (front pair aft, rear pair forward over them), pods tilt 0\u201383\u00b0 from
+   vertical lift to forward thrust; discs always clear the wing grooves.
    Deployed span 600 mm \u00b7 stowed length \u2248 480 mm \u00b7 wing root section 40\u00d720 mm.
-   CAD meshes load in world assembly position; procedural parts (wings, crate)
-   are built around their own pivot and placed by matrices. */
+   CAD meshes load in world assembly position; procedural parts (wings, arms,
+   rotors, crate) are built around their own pivot and placed by matrices. */
 (function (global) {
   'use strict';
   const E = global.SteadyEngine;
@@ -103,18 +107,27 @@
   const ROOT_R = 0.023;                   /* wing root begins at the pivot radius */
   const TIP_R = 0.300;                    /* tip radius from the centreline: 600 mm span */
   const CHORD = 0.040, CHORD_TIP = 0.032, THICK = 0.020;
+  const CAMBER_MAX = 0.055;               /* morph ceiling: max camber as fraction of chord */
 
-  /* reconstructed wing: rounded 40\u00d720 section lofted spanwise from the pivot */
-  function wingGeoLocal() {
+  /* reconstructed wing: rounded 40\u00d720 section lofted spanwise from the pivot.
+     camber (0..1) morphs the section: a parabolic camber line bows the upper
+     surface while the lower surface and thickness stay put. */
+  function wingGeoLocal(camber) {
     const g = new Geo();
     const N = 20, SEGS = 8;
-    const outline = (hc) => {
+    const cFrac = (camber || 0) * CAMBER_MAX;
+    const outline = (hc, mLoc) => {
       const pts = [];
       const k = 0.45;
       for (let i = 0; i < N; i++) {
         const a = i / N * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
-        pts.push([hc * Math.sign(ca) * Math.pow(Math.abs(ca), k), THICK / 2 * Math.sign(sa) * Math.pow(Math.abs(sa), k)]);
+        let hy = THICK / 2 * Math.sign(sa) * Math.pow(Math.abs(sa), k);
+        if (mLoc > 0 && sa >= 0) {
+          const u = (ca + 1) / 2;             /* 0 leading edge .. 1 trailing edge */
+          hy += 4 * mLoc * u * (1 - u) * Math.pow(Math.abs(sa), k);
+        }
+        pts.push([hc * Math.sign(ca) * Math.pow(Math.abs(ca), k), hy]);
       }
       return pts;
     };
@@ -123,7 +136,7 @@
       const t = s / SEGS;
       const r = lerp(ROOT_R, TIP_R, t);
       const hc = lerp(CHORD, CHORD_TIP, t) / 2;
-      rows.push({ r, pts: outline(hc) });
+      rows.push({ r, pts: outline(hc, cFrac * (hc / (CHORD / 2))) });
     }
     for (let s = 0; s < SEGS; s++) {
       const A = rows[s], B = rows[s + 1];
@@ -139,6 +152,35 @@
     for (let j = 1; j < N - 1; j++) {
       g.tri([T.pts[0][0], T.pts[0][1], T.r], [T.pts[j + 1][0], T.pts[j + 1][1], T.r], [T.pts[j][0], T.pts[j][1], T.r]);
     }
+    return g;
+  }
+
+  /* ---------- quad VTOL: fold-away tilt arms + rotors ----------
+     Local frame per arm: origin at the hull-deck hinge, boom along +z,
+     rotor disc centred at (0, 0, POD_Z). Four corners: front pair hinges at
+     x = 0.075 (M2 deck), rear pair at x = 0.305 (M4 deck, slightly raised so
+     the folded booms pass over the front pair). Folding swings the boom flat
+     along the deck (front pair aft, rear pair forward) \u2014 the stowed props
+     never enter the wing grooves at mid-hull height. */
+  const ARM_HINGE_Y_F = 0.040, ARM_HINGE_Y_R = 0.052;
+  const ARM_HINGE_Z = 0.026, ARM_X_F = 0.075, ARM_X_R = 0.310;
+  const POD_Z = 0.110, PROP_R = 0.052;
+
+  function armGeo(pylon) {
+    const g = new Geo();
+    g.merge(boxGeo(0.014, pylon, 0.020, 0, -pylon / 2, 0.016));   /* deck pylon */
+    g.merge(boxGeo(0.019, 0.015, 0.022, 0, 0.002, 0.020));        /* hinge clevis */
+    g.merge(boxGeo(0.013, 0.010, 0.100, 0, 0, 0.066));            /* boom */
+    return g;
+  }
+
+  function rotorGeo() {
+    const g = new Geo();
+    g.merge(boxGeo(0.022, 0.018, 0.022, 0, 0.004, 0));            /* nacelle pod */
+    g.merge(boxGeo(0.012, 0.007, 0.012, 0, 0.015, 0));            /* motor cap */
+    g.merge(boxGeo(0.014, 0.004, 0.014, 0, 0.019, 0));            /* hub */
+    g.merge(boxGeo(0.098, 0.0026, 0.013, PROP_R * 0.94, 0.022, 0));  /* blade → +x */
+    g.merge(boxGeo(0.098, 0.0026, 0.013, -PROP_R * 0.94, 0.022, 0)); /* blade → −x */
     return g;
   }
 
@@ -174,6 +216,7 @@
         visible: true,
         worldSpace: !!def.stl,      /* CAD mesh: already in assembly position */
         anim: def.anim || null,
+        manual: !!def.manual,       /* model computed explicitly in apply() */
         localT: 0
       };
       meta[def.id] = part;
@@ -199,6 +242,38 @@
       ex: [0.04, 0.07, -0.15], win: [0.14, 0.38]
     }, wingGeoLocal(), { color: C.wing, twoSided: true });
 
+    /* quad VTOL: four fold-away tilt arms carrying two-blade rotors.
+       Arms fold flat to the deck (front pair swings aft, rear pair forward,
+       rear deck slightly raised) so the stowed package never overlaps the
+       wing grooves; pods tilt 0–83° from vertical lift to forward thrust. */
+    const propCorners = [
+      { id: 'FR', side: 1, front: true }, { id: 'FL', side: -1, front: true },
+      { id: 'RR', side: 1, front: false }, { id: 'RL', side: -1, front: false }
+    ];
+    const propArms = [], propRotors = [];
+    for (const c of propCorners) {
+      const hy = c.front ? ARM_HINGE_Y_F : ARM_HINGE_Y_R;
+      const hx = c.front ? ARM_X_F : ARM_X_R;
+      const posName = (c.front ? 'front ' : 'rear ') + (c.side > 0 ? 'starboard' : 'port');
+      const arm = addPart({
+        id: 'Arm' + c.id, name: 'Tilt arm · ' + posName, group: 'vtol',
+        desc: 'Folding UAV arm carrying one tilt rotor. Swings flat against the deck for stow, so the rotor discs clear the wing grooves.',
+        dims: '110 mm boom · folds flat to the deck',
+        anchor: [hx, hy, c.side * ARM_HINGE_Z],
+        ex: [0, 0.10, c.side * 0.12], win: c.front ? [0.30, 0.52] : [0.34, 0.56],
+        manual: true
+      }, armGeo(hy - 0.037), { color: C.graphite });
+      const rotor = addPart({
+        id: 'Rotor' + c.id, name: 'Tilt rotor · ' + posName, group: 'vtol',
+        desc: 'Two-blade rotor on a tilting pod — discs horizontal for VTOL hover, pitching forward to drive wing-borne cruise. Concept geometry.',
+        dims: '104 mm disc · tilt 0–83°',
+        anchor: [0, 0, 0], ex: [0, 0, 0], win: [0, 0],
+        manual: true
+      }, rotorGeo(), { color: C.graphite });
+      rotor.corner = c; rotor.arm = arm;
+      propArms.push(arm); propRotors.push(rotor);
+    }
+
     const crate = addPart({
       id: 'Crate', name: 'Ration pack', group: 'payload',
       desc: 'Illustrative emergency-ration pack for the payload drop \u2014 not a tested system.',
@@ -215,14 +290,33 @@
           meta[def.id].geoExtra = set.slice(1);
         }
       }
+      apply();          /* models must exist before world bounds are measured */
       computeCenter();
+    }
+
+    /* world-space bounds of a part (its geometry pushed through its raw
+       world model — NOT the render model, which also carries the centering
+       translation and would feed back into the measured centre) */
+    function partWorldBounds(p) {
+      const b = p.geo.bounds();
+      const m = p.wmodel || p.model;
+      const xf = E.V3.xform;
+      const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      for (let i = 0; i < 8; i++) {
+        const w = xf(m, [i & 1 ? b.max[0] : b.min[0], i & 2 ? b.max[1] : b.min[1], i & 4 ? b.max[2] : b.min[2]]);
+        for (let k = 0; k < 3; k++) {
+          mn[k] = Math.min(mn[k], w[k]);
+          mx[k] = Math.max(mx[k], w[k]);
+        }
+      }
+      return { min: mn, max: mx };
     }
 
     function computeCenter() {
       const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
       for (const p of parts) {
         if (!p.geo || p.isSub) continue;
-        const b = p.geo.bounds();
+        const b = partWorldBounds(p);
         for (let k = 0; k < 3; k++) {
           mn[k] = Math.min(mn[k], b.min[k]);
           mx[k] = Math.max(mx[k], b.max[k]);
@@ -233,7 +327,7 @@
     }
 
     /* ---------- state ---------- */
-    const state = { explode: 0, sweep: 0, doors: 0, xray: false, spin: 0, spinAngle: 0 };
+    const state = { explode: 0, sweep: 0, doors: 0, xray: false, spin: 0, spinAngle: 0, props: 0, tilt: 0, camber: 0 };
 
     function sweepAngle() { return SWEEP_MAX * smooth01(state.sweep); }
 
@@ -253,7 +347,7 @@
       const c = api.center;
       const centerM = M4.T(-c[0], -c[1], -c[2]);       /* models render centred on origin */
       for (const p of parts) {
-        if (p.isSub) continue;
+        if (p.isSub || p.manual) continue;
         const t = smooth01((state.explode - p.win[0]) / Math.max(p.win[1] - p.win[0], 0.001));
         p.localT = t;
         p.visible = !p.interior || t > 0.04 || state.xray;
@@ -264,6 +358,7 @@
         else if (p.anim === 'button') m = mul(m, pivotRot(0.135, -0.012, state.doors * Math.PI / 2));
         else if (p.anim === 'door') m = mul(m, hingeDrop(-0.033, 0.011, doorA));
         if (!p.worldSpace) m = mul(m, M4.T(p.anchor[0], p.anchor[1], p.anchor[2]));
+        p.wmodel = m;
         p.model = mul(centerM, m);
       }
       /* wings: rotate about the vertical pivot axle \u2014 the z-axis stow.
@@ -274,13 +369,37 @@
         m = mul(m, M4.T(PIVOT[0], PIVOT[1], side * PIVOT[2]));
         m = mul(m, M4.Ry(side * ang));
         if (side < 0) m = mul(m, M4.S(1, 1, -1));
+        w.wmodel = m;
         w.model = mul(centerM, m);
         w.visible = true;
+      }
+      /* quad VTOL: arms fold flat to the deck, rotors ride the arm tips and
+         tilt about the boom axis between vertical lift and forward thrust. */
+      const deploy = smooth01(state.props);
+      const fold = (1 - deploy) * Math.PI / 2;
+      const tiltA = state.tilt * deploy * 1.45;      /* 0 .. ~83 deg */
+      for (const r of propRotors) {
+        const arm = r.arm, c = r.corner, t = arm.localT;
+        const foldSign = c.front ? c.side : -c.side;
+        let am = M4.T(arm.ex[0] * t, arm.ex[1] * t, arm.ex[2] * t);
+        am = mul(am, M4.T(arm.anchor[0], arm.anchor[1], arm.anchor[2]));
+        am = mul(am, M4.Ry(foldSign * fold));
+        am = mul(am, M4.S(1, 1, c.side));
+        arm.model = mul(centerM, am);
+        arm.wmodel = am;
+        arm.visible = true;
+        r.localT = t;
+        let rm = mul(am, M4.T(0, 0, POD_Z));
+        rm = mul(rm, M4.Rz(tiltA));
+        rm = mul(rm, M4.Ry(state.spinAngle));
+        r.model = mul(centerM, rm);
+        r.wmodel = rm;
+        r.visible = true;
       }
       /* chunked sub-meshes follow their parent part */
       for (const p of parts) {
         if (p.extraMeshes) for (const s of p.extraMeshes) {
-          s.model = p.model; s.visible = p.visible;
+          s.model = p.model; s.wmodel = p.wmodel; s.visible = p.visible;
         }
       }
     }
@@ -295,11 +414,26 @@
       setStow(s) { api.setSweep(s); },
       setDoors(d) { state.doors = clamp(d, 0, 1); apply(); },
       setXray(x) { state.xray = !!x; apply(); },
-      setCamber() {},               /* retired with the old wing \u2014 kept as a no-op */
+      setCamber(c) {
+        const v = clamp(c || 0, 0, 1);
+        if (Math.abs(v - state.camber) < 0.002) { state.camber = v; return; }
+        state.camber = v;
+        const R = api._R;
+        for (const w of [wingR, wingL]) {
+          w.geo = wingGeoLocal(v);
+          if (R && w.mesh) { R.disposeMesh(w.mesh); w.mesh = R.mesh(w.geo); }
+        }
+      },
+      setProps(p) { state.props = clamp(p, 0, 1); apply(); },
+      setTilt(t) { state.tilt = clamp(t, 0, 1); apply(); },
       setSpin(w) { state.spin = w; },
-      setDeploy() {},
-      update() { apply(); },
+      setDeploy(p) { api.setProps(p); },
+      update(dt) {
+        if (dt && state.spin) state.spinAngle += state.spin * dt * 38;
+        apply();
+      },
       ensureMeshes(renderer) {
+        api._R = renderer;
         for (const p of parts) {
           if (p.isSub) continue;
           if (!p.mesh && p.geo) p.mesh = renderer.mesh(p.geo);
@@ -320,11 +454,12 @@
       },
       crateGeo,
       groundY() {
-        /* lowest assembled point (belly) relative to model centre */
+        /* lowest assembled point (belly) relative to model centre.
+           interior parts (the crate inside the bay) don't define the belly. */
         let minY = 1e9;
         for (const p of parts) {
-          if (!p.geo || p.isSub) continue;
-          const b = p.geo.bounds();
+          if (!p.geo || p.isSub || p.interior) continue;
+          const b = partWorldBounds(p);
           if (b.min[1] < minY) minY = b.min[1];
         }
         return minY - api.center[1];
@@ -354,5 +489,8 @@
     };
   }
 
-  global.SteadyDrone = { load, buildDrone, aero, colors: C, dims: { sweepMax: SWEEP_MAX, pivot: PIVOT } };
+  global.SteadyDrone = {
+    load, buildDrone, aero, colors: C,
+    dims: { sweepMax: SWEEP_MAX, pivot: PIVOT, camberMax: CAMBER_MAX, propR: PROP_R, tiltMax: 1.45 }
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

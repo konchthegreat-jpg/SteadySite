@@ -382,6 +382,21 @@ dialog.lightbox::backdrop { background: rgba(3,4,6,.9); -webkit-backdrop-filter:
 dialog.lightbox img { display: block; max-width: 100%; max-height: 84vh; width: auto; height: auto; margin: 0 auto; border-radius: 12px; }
 dialog.lightbox .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 2px 0; font-size: 13px; color: var(--fg-2); }
 
+/* ---------- landing spacing rhythm (8-pt scale, equal gaps) ----------
+   One gap for every card grid, one margin under every section head, one
+   section padding — alignment and grouping carry the hierarchy. */
+.land-section { padding: 96px 24px; }
+.land-section .duo { gap: 24px; margin-top: 48px; }
+.action-cards { gap: 16px; margin-top: 40px; }
+.explore-grid, .grid3 { gap: 16px; margin-top: 40px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+.stat-row { margin-top: 40px; }
+@media (max-width: 1080px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) {
+  .land-section { padding: 64px 20px; }
+  .grid4 { grid-template-columns: 1fr; }
+}
+
 /* ---------- landing hero: copy panel + live model panel ---------- */
 .hero { display: block; padding: 118px clamp(20px, 5vw, 56px) 56px; }
 .hero-veil {
@@ -390,7 +405,7 @@ dialog.lightbox .lb-bar { display: flex; justify-content: space-between; align-i
 .hero-grid {
   position: relative; z-index: 2;
   display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: 20px; align-items: stretch;
+  gap: 24px; align-items: stretch;
   max-width: 1180px; margin: 0 auto;
 }
 .hero-copy { padding: clamp(26px, 3.4vw, 46px); display: flex; flex-direction: column; justify-content: center; }

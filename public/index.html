@@ -134,7 +134,7 @@
     <p class="body" style="max-width:66ch;margin:18px auto 0;">
       When roads flood or ridgelines collapse, the fastest route to a survivor can be straight up,
       then straight out. Our mission, from the team whiteboard: <b>a search-and-rescue drone with
-      sweep-stow wings for stability, VTOL and thrust vectoring, and a dynamic autonomous system,
+      morphing sweep-stow wings, four tilt rotors for VTOL, and a dynamic autonomous system,
       built for life-saving payload delivery.</b> The airframe carries a <b>600&nbsp;mm wing</b> that
       folds into a <b>≈480&nbsp;mm slab</b>. The part we can actually test this season is narrower —
       it's on the <a href="research.html">Research page</a>.
@@ -194,10 +194,22 @@
       <div class="panel-tag">Concept model · part by part</div>
     </div>
   </div>
-  <div class="grid3 reveal">
+  <div class="grid4 reveal" style="margin-top:40px;">
     <div class="glass-sm" style="padding:20px;">
-      <h3 class="h3" style="margin-bottom:8px;">Sweep-stow wings</h3>
-      <p class="body" style="font-size:14px;margin:0;">One servo drives a rack and two pinions, sweeping both wings 93° about vertical axles into the hull grooves — a 600&nbsp;mm span that packs into a ~480&nbsp;mm slab.</p>
+      <h3 class="h3" style="margin-bottom:8px;">Morphing, sweep-stow wings</h3>
+      <p class="body" style="font-size:14px;margin:0;">One servo sweeps both wings 93° into the hull grooves; the wing section itself morphs camber for more or less lift. A 600&nbsp;mm span that packs into a ~480&nbsp;mm slab.</p>
+    </div>
+    <div class="glass-sm" style="padding:20px;">
+      <h3 class="h3" style="margin-bottom:8px;">Four tilt rotors</h3>
+      <p class="body" style="font-size:14px;margin:0;">Fold-away arms carry four rotors that lift the airframe vertically, then pitch forward to drive wing-borne cruise — VTOL without a separate lift system.</p>
+    </div>
+    <div class="glass-sm" style="padding:20px;">
+      <h3 class="h3" style="margin-bottom:8px;">Redundant autonomy</h3>
+      <p class="body" style="font-size:14px;margin:0;">A dynamic PID with duplicated sensing and a failsafe mode, evaluated by injecting sensor faults. The concepts we built on had no redundancy.</p>
+    </div>
+    <div class="glass-sm" style="padding:20px;">
+      <h3 class="h3" style="margin-bottom:8px;">Cooling, still open</h3>
+      <p class="body" style="font-size:14px;margin:0;">Heat from motors and avionics is an unresolved issue. The concept model shows a fractal-channel plate as one candidate; fire-insulating material is another.</p>
     </div>
     <div class="glass-sm" style="padding:20px;">
       <h3 class="h3" style="margin-bottom:8px;">Redundant autonomy</h3>
@@ -258,7 +270,7 @@
     </a>
     <a class="explore-card" href="anatomy.html">
       <span class="k">System concept</span><span class="t">Exploded anatomy</span>
-      <span class="d">The real CAD assembly: 19 printed parts, the sweep-stow wing drive, payload bay and avionics — every part inspectable.</span>
+      <span class="d">The real CAD assembly: 19 printed parts, morphing wings, tilt-rotor arms, payload bay and avionics — every part inspectable.</span>
       <span class="go">Open the 3D model →</span>
     </a>
     <a class="explore-card" href="anatomy.html">
@@ -268,7 +280,7 @@
     </a>
     <a class="explore-card" href="flight.html">
       <span class="k">Simulation</span><span class="t">Flight lab</span>
-      <span class="d">Fly the concept in-browser: WASD to move, sweep the wings mid-flight, drop a ration crate. Illustrative only, not flight-test data.</span>
+      <span class="d">Fly the concept in-browser: tilt-rotor VTOL, WASD to move, morph the wing camber mid-flight, drop a ration crate. Illustrative only, not flight-test data.</span>
       <span class="go">Launch the simulation →</span>
     </a>
     <a class="explore-card feature" href="proposals.html">

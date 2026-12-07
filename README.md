@@ -7,8 +7,8 @@ Website for STEADY, a student-led morphing-wing VTOL UAV research concept at Met
 | Home | `index.html` | Live 3D CAD model beside the title, purpose, origins, honest project status, next funding dates |
 | Research | `research.html` | The one testable question, hypothesis, fixed-PID baseline, variables, staged method with safety gates, limitations, ISEF readiness (66 to 82) |
 | Engineering log | `log.html` | First-round ISEF brainstorm (5 concepts), all 7 scored concepts with schematics and assessments, the VTOL architecture, all 9 whiteboards |
-| Anatomy | `anatomy.html` | Exploded 3D CAD model built from the 19 printed STL parts, colored by module: wing sweep drive (servo → rack → pinions, 93° sweep), payload doors, trays, axles |
-| Flight lab | `flight.html` | In-browser simulation of the CAD model: camera-relative WASD flight, wing deploy/stow, payload drop (not test data) |
+| Anatomy | `anatomy.html` | Exploded 3D CAD model built from the 19 printed STL parts, colored by module: morphing wings (camber + 93° sweep drive), fold-away tilt rotors, payload doors, trays, axles |
+| Flight lab | `flight.html` | In-browser simulation of the CAD model: camera-relative WASD, tilt-rotor VTOL, wing deploy/stow, a Wing-morphing tab with live camber control, payload drop (not test data) |
 | Proposals | `proposals.html` | Grants with live open / upcoming / closed status, editable $650 budget, timeline, sponsor checklist, official sources |
 | 404 | `404.html` | Not-found page (GitHub Pages serves it automatically) |
 
@@ -31,7 +31,7 @@ public/               BUILT SITE. This is what gets deployed. Do not edit by han
 
 ### 3D model pipeline
 
-The 19 STL parts are converted once with `python3 tools/convert_stl.py src/static/assets/stl src/static/assets/models` (welded, axes mapped so x = length, y = up, z = span right, scaled mm → m). `models.js` fetches the `.smb` files and chunks any mesh above the 65,535-vertex WebGL limit; `drone.js` assembles the parts in their CAD positions, colors them by module, and adds the procedurally built wing (600 mm span) that sweeps 93° about the vertical pivot axles in M3 — matching the stowed reference drawing.
+The 19 STL parts are converted once with `python3 tools/convert_stl.py src/static/assets/stl src/static/assets/models` (welded, axes mapped so x = length, y = up, z = span right, scaled mm → m). `models.js` fetches the `.smb` files and chunks any mesh above the 65,535-vertex WebGL limit; `drone.js` assembles the parts in their CAD positions, colors them by module, and adds the procedural systems: the morphing wing (600 mm span, 93° sweep about the vertical pivot axles in M3, camber rebuilt on demand) and four fold-away tilt arms with two-blade rotors that act as the VTOL — arms stow flat to the deck without overlapping the wing grooves, pods tilt 0–83° between hover and forward cruise.
 
 Edit files in `src/`, never in `public/`. The build overwrites `public/`.
 
