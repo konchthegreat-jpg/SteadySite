@@ -57,6 +57,8 @@ Open the pages through `--serve` (or any static server), not by double-clicking 
 
 **GitHub Pages (configured in this repo).** `.github/workflows/deploy.yml` builds the site, runs the link check (`python3 build.py --check`), and publishes `public/` to GitHub Pages on every push to `main`. The live site is at `https://konchthegreat-jpg.github.io/SteadySite/`.
 
+**Netlify (configured in this repo).** `netlify.toml` runs the same build and link check, then publishes `public/`.
+
 **Any other static host** (Cloudflare Pages, Vercel, a school server): upload the contents of `public/`. Build command `python3 build.py`, output directory `public`. The site uses relative paths, so it also works from a subfolder; only `404.html` assumes it is served from the domain root.
 
 ## Editing content
