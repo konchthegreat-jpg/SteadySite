@@ -69,37 +69,37 @@
 
   <div id="webglFail"><div><h2 class="h2">WebGL isn't available</h2><p class="body" style="margin-top:10px;">The flight lab needs hardware 3D. Try a recent Chrome, Edge, Firefox or Safari with hardware acceleration on.</p></div></div>
 
-  <div class="stage-head glass-sm">
+  <div class="stage-head glass-sm rv-fade">
     <div class="eyebrow" style="margin-bottom:8px;">Flight lab</div>
-    <h1 class="h3" style="font-size:21px;">Open-yard test flight</h1>
+    <h1 class="h3 reveal-words" style="font-size:21px;">Open-yard test flight</h1>
     <p class="panel-sub" style="margin-top:6px;">Preloaded range: pad, markers, cargo crates, perimeter. Chase cam follows every bank; switch to Orbit and drag to inspect from any angle.</p>
     <span class="mode-chip"><span class="mode-dot"></span>Simulated telemetry</span><br>
     <span class="concept-chip">Simulation · illustrative only, not flight-test data</span>
   </div>
 
-  <div class="hud glass-sm" aria-label="Flight telemetry">
+  <div class="hud glass-sm rv-fade" aria-label="Flight telemetry">
     <div class="hud-readouts">
       <div><div class="n" id="hudAlt">0.00</div><div class="k">Alt m</div></div>
       <div><div class="n" id="hudSpd">0.00</div><div class="k">Spd m/s</div></div>
       <div><div class="n" id="hudBat">87%</div><div class="k">Battery</div></div>
       <div style="grid-column: span 2;"><div class="n" id="hudMode">GROUND</div><div class="k">Flight mode</div></div>
     </div>
-    <p class="hud-keys" id="hudCtr" style="margin-top:8px;">wings out</p>
+    <p class="hud-keys" id="hudCtr" style="margin-top:8px;">pods hover</p>
     <div class="thr-wrap">
       <div class="thr-lbl"><span>Throttle</span><span>0–100</span></div>
       <div class="thr-track"><div class="thr-fill" id="thrFill"></div></div>
     </div>
-    <p class="hud-keys"><b>W A S D</b> move (camera-relative) &nbsp;<b>R / Space</b> up &nbsp;<b>F</b> down<br><b>Q / E</b> yaw &nbsp;<b>G</b> wings &nbsp;<b>X</b> drop &nbsp;<b>Drag</b> orbit</p>
+    <p class="hud-keys"><b>W A S D</b> move (camera-relative) &nbsp;<b>R / Space</b> up &nbsp;<b>F</b> down<br><b>Q / E</b> yaw &nbsp;<b>G</b> pods &nbsp;<b>X</b> drop &nbsp;<b>Drag</b> orbit</p>
   </div>
 
-  <div class="fly-tools">
+  <div class="fly-tools rv-fade">
     <div class="seg tool-tabs" id="toolTabs" role="group" aria-label="Control tabs" style="margin-bottom:8px;">
       <button type="button" data-t="flight" class="on">Flight</button>
       <button type="button" data-t="wing">Wing morphing</button>
     </div>
     <div class="seg" id="toolsFlight" role="group" aria-label="Flight commands" style="flex-direction:column;align-items:stretch;border-radius:16px;padding:5px;">
       <button class="btn primary" id="btnTakeoff" style="text-align:left;">Take off</button>
-      <button class="btn" id="btnWings" aria-pressed="true" style="text-align:left;">Wings · out</button>
+      <button class="btn" id="btnWings" aria-pressed="true" style="text-align:left;">Pods · hover</button>
       <button class="btn" id="btnPatrol" aria-pressed="false" style="text-align:left;">Patrol circuit</button>
       <button class="btn" id="btnDrop" style="text-align:left;">Drop payload (X)</button>
       <button class="btn" id="btnLand" style="text-align:left;">Land</button>
@@ -107,13 +107,13 @@
     </div>
     <div class="seg" id="toolsWing" role="group" aria-label="Wing morphing controls" hidden style="flex-direction:column;align-items:stretch;gap:10px;border-radius:16px;padding:12px 14px;min-width:228px;">
       <div class="wing-row">
-        <label for="camberRange" class="wing-lbl">Wing camber</label>
-        <input type="range" class="ios" id="camberRange" min="0" max="1000" value="500" aria-label="Wing camber">
+        <label for="camberRange" class="wing-lbl">TE morph</label>
+        <input type="range" class="ios" id="camberRange" min="0" max="1000" value="500" aria-label="Trailing-edge morph">
         <span class="mono wing-val" id="wingCamberVal">35%</span>
       </div>
-      <p class="wing-note">NACA-2412 section; morph eases the camber line ±0.8% of chord around its 2% design point — more camber lifts earlier and sinks slower in the glide.</p>
+      <p class="wing-note">Six trailing-edge strips morph the wing's curve — more morph engages cruise earlier and flattens the sink.</p>
       <div class="mono wing-aero" id="wingAeroVal">—</div>
-      <div class="mono wing-aero">Rotor tilt <b id="wingTiltVal">0°</b> · follows airspeed</div>
+      <div class="mono wing-aero">Pod tilt <b id="wingTiltVal">0°</b> · follows the cruise toggle</div>
     </div>
   </div>
 
@@ -127,7 +127,7 @@
 
   <div class="dock-wrap">
     <div class="dock glass" style="gap:10px;">
-      <span class="mono" style="font-size:11px;color:var(--fg-3);">STEADY · V3 simulation (not test data) · tilt-rotor VTOL · WASD camera-relative · G wings · camber in the Wing tab</span>
+      <span class="mono" style="font-size:11px;color:var(--fg-3);">STEADY · V10 simulation (not test data) · vectoring pods + pusher · WASD camera-relative · G pods · morph in the Wing tab</span>
     </div>
   </div>
 </main>
@@ -138,7 +138,7 @@
 <script src="assets/js/site.js"></script>
 <script src="assets/js/engine.js"></script>
 <script src="assets/js/models.js"></script>
-<script src="assets/js/drone.js"></script>
+<script src="assets/js/v10.js"></script>
 <script src="assets/js/flight.js"></script>
 </body>
 </html>

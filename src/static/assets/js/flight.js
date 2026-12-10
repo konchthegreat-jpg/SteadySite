@@ -1,10 +1,10 @@
-/* Flight lab — open-yard flight test of the CAD airframe: takeoff, hover,
-   patrol, manual, land. WASD moves relative to the camera; Q/E yaw;
-   R/Space up, F down; G sweeps the wings; X drops the payload. */
+/* Flight lab — open-yard flight test of the V10 airframe: takeoff, hover,
+   cruise, patrol, land. WASD moves relative to the camera; Q/E yaw;
+   R/Space up, F down; G vectors the pods; X drops the payload. */
 (function () {
   'use strict';
-  if (!window.SteadyEngine || !window.SteadyDrone) return;
-  const E = window.SteadyEngine, SD = window.SteadyDrone;
+  if (!window.SteadyEngine || !window.SteadyV10) return;
+  const E = window.SteadyEngine, SD = window.SteadyV10;
   const { M4, V3, clamp, lerp } = E;
 
   const canvas = document.getElementById('stageCanvas');
@@ -40,11 +40,12 @@
 
   function say(msg, secs) { S.msg = msg; S.msgT = secs || 2.4; }
   function setWings(stowed) {
+    /* V10: the toggle vectors the pods — 0 = hover (discs down), 1 = cruise */
     S.wingT = stowed ? 1 : 0;
     const b = $('btnWings');
     b.classList.toggle('on', !stowed);
-    b.textContent = stowed ? 'Wings \u00b7 stowed' : 'Wings \u00b7 out';
-    say(stowed ? 'Wings sweeping into the hull grooves' : 'Wings deploying to the 600 mm span');
+    b.textContent = stowed ? 'Pods \u00b7 cruise' : 'Pods \u00b7 hover';
+    say(stowed ? 'Pods vectoring aft \u2014 pusher takes cruise' : 'Pods back to vertical lift');
   }
   $('btnWings').addEventListener('click', () => setWings(S.wingT < 0.5));
   $('btnDrop').addEventListener('click', () => dropPayload());
@@ -200,7 +201,7 @@
   function updateHUD() {
     hud.alt.textContent = S.alt.toFixed(2);
     hud.spd.textContent = Math.hypot(S.vel[0], S.vel[2]).toFixed(2);
-    hud.mode.textContent = (S.gliding ? 'GLIDE \u00b7 ' : '') + S.mode.toUpperCase();
+    hud.mode.textContent = (S.gliding ? 'CRUISE \u00b7 ' : '') + S.mode.toUpperCase();
     hud.bat.textContent = Math.round(S.bat) + '%';
     hud.thr.style.width = Math.round(S.throttle * 100) + '%';
     const cv = $('wingCamberVal'), ca = $('wingAeroVal'), ct = $('wingTiltVal');
@@ -209,9 +210,9 @@
       const a = SD.aero(lerp(SD.dims.camberMin, SD.dims.camberMax, S.camber));
       ca.textContent = 'Cl,0 ' + a.cl0.toFixed(2) + ' \u00b7 Cl,max ' + a.clMax.toFixed(2) + ' \u00b7 stall ' + Math.round(a.stallDeg) + '\u00b0';
     }
-    if (ct) ct.textContent = Math.round(S.tiltCur / 1.45 * 83) + '\u00b0';
+    if (ct) ct.textContent = Math.round(S.sweepCur * 83) + '\u00b0';
     if (hud.ctr) {
-      const wings = S.wingT < 0.5 ? 'wings out' : 'wings stowed';
+      const wings = S.wingT < 0.5 ? 'pods hover' : 'pods cruise';
       const touch = ['w', 'a', 's', 'd'].filter((k) => keys[k]).join(' ').toUpperCase();
       const lift = (keys.r || keys[' ']) ? '\u00b7 climb' : (keys.f ? '\u00b7 descend' : '');
       hud.ctr.textContent = (S.msgT > 0 && S.msg) ? S.msg : (wings + ' \u00b7 ' + S.payload + ' crate' + (S.payload === 1 ? '' : 's') + (touch ? ' \u00b7 ' + touch : '') + (lift ? ' ' + lift : ''));
@@ -231,7 +232,6 @@
     /* wing sweep and morph-camber follow their targets */
     S.sweepCur += (S.wingT - S.sweepCur) * clamp(2.6 * dt, 0, 1);
     S.camber += (S.camberT - S.camber) * clamp(2.2 * dt, 0, 1);
-    const wingsOut = S.wingT < 0.25;
 
     let thrTarget = 0;
     if (S.mode === 'ground') {
@@ -247,11 +247,16 @@
       S.vel[0] *= Math.pow(0.2, dt); S.vel[2] *= Math.pow(0.2, dt);
     } else if (S.mode === 'manual') {
       const hspeed = Math.hypot(S.vel[0], S.vel[2]);
-      /* morphed camber: more camber -> earlier glide engagement, flatter sink */
-      S.gliding = wingsOut && inputF > 0 && S.alt > 0.3 && hspeed > 0.55 - S.camber * 0.12;
+      /* cruise: pods vectored aft + pusher driving; more TE morph = earlier
+         engagement and flatter sink */
+      const podsAft = S.wingT > 0.75;
+      S.gliding = podsAft && inputF > 0 && S.alt > 0.3 && hspeed > 0.85 - S.camber * 0.2;
       if (S.gliding) {
-        thrTarget = 0.14;
-        S.vel[1] += ((-(0.062 - S.camber * 0.022)) - S.vel[1]) * clamp(1.8 * dt, 0, 1);
+        thrTarget = 0.30;
+        S.vel[1] += ((-(0.050 - S.camber * 0.018)) - S.vel[1]) * clamp(1.8 * dt, 0, 1);
+        /* the pusher adds thrust along the nose (nose = (cos yaw, -sin yaw)) */
+        S.vel[0] += Math.cos(S.yaw) * 0.55 * dt;
+        S.vel[2] += -Math.sin(S.yaw) * 0.55 * dt;
       } else {
         thrTarget = 0.5 + Math.max(0, inputU) * 0.25;
       }
@@ -264,7 +269,7 @@
       S.vel[0] += (inputF * fx + inputR * rx) * accel * dt;
       S.vel[2] += (inputF * fz + inputR * rz) * accel * dt;
       /* drag */
-      const drag = S.gliding ? 0.82 : 0.55;
+      const drag = S.gliding ? 0.90 : 0.55;
       S.vel[0] *= Math.pow(drag, dt); S.vel[2] *= Math.pow(drag, dt);
       /* yaw: manual Q/E (E yaws right on screen), else the nose eases toward travel */
       S.yaw -= inputYaw * 2.2 * dt;
@@ -314,8 +319,6 @@
        mode and pitch forward with airspeed (full forward in the glide) */
     const propsT = (S.mode === 'ground' || (S.mode === 'land' && S.alt < 0.06)) ? 0 : 1;
     S.propsCur += (propsT - S.propsCur) * clamp(2.4 * dt, 0, 1);
-    const tiltT = S.gliding ? 1 : clamp(Math.hypot(S.vel[0], S.vel[2]) / 1.3, 0, 0.5);
-    S.tiltCur += (tiltT - S.tiltCur) * clamp(2.4 * dt, 0, 1);
 
     /* integrate */
     if (S.mode !== 'ground') {
@@ -453,9 +456,9 @@
     drone.setSweep(S.sweepCur);
     drone.setDoors(S.doorCur);
     drone.setProps(S.propsCur);
-    drone.setTilt(S.tiltCur);
+    drone.setTilt(clamp((Math.abs(S.roll) + Math.abs(S.pitch)) * 1.7, 0, 1));
     drone.setCamber(S.camber);
-    drone.setSpin(S.mode === 'ground' ? 0 : 0.18 + S.throttle * 0.85);
+    drone.setSpin(S.mode === 'ground' ? 0 : 0.35 + S.throttle * 0.9);
     drone.update(dt);
     updateDynamics(dt, now / 1000);
 

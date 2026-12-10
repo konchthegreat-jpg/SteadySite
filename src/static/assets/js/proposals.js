@@ -22,6 +22,20 @@
   function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
   function shortDate(iso) { var d = new Date(iso); return MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
 
+  /* count-up: fast-then-slow, ends exactly on the true value; skipped for reduced motion */
+  function countUp(el, target, format) {
+    if (!el) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = format(target); return; }
+    var t0 = performance.now(), ms = 800;
+    function tick(t) {
+      var k = Math.min(1, (t - t0) / ms);
+      var e = 1 - Math.pow(1 - k, 3);
+      el.textContent = format(Math.round(target * e));
+      if (k < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   /* ---------------- grants ---------------- */
   var ICON = {
     open: '<svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4"/></svg>',
@@ -89,6 +103,7 @@
   var list = $('grantList');
   if (list) {
     list.innerHTML = grants.map(card).join('');
+    list.querySelectorAll('.grant').forEach(function (el, i) { el.style.setProperty('--i', i); });
     var counts = { all: grants.length, open: 0, upcoming: 0, closed: 0 };
     grants.forEach(function (x) { counts[x.st]++; });
     document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = counts[el.getAttribute('data-count')]; });
@@ -112,7 +127,7 @@
     });
 
     var openN = counts.open;
-    if ($('tileOpen')) $('tileOpen').textContent = openN;
+    if ($('tileOpen')) countUp($('tileOpen'), openN, function (n) { return String(n); });
     var next = grants.filter(function (x) { return x.st === 'open' && x.g.closes; })[0];
     if ($('tileNext')) {
       $('tileNext').innerHTML = next ? (MONTHS[new Date(next.g.closes).getMonth()] + ' ' + new Date(next.g.closes).getDate()) : '<small>none open</small>';
@@ -143,6 +158,7 @@
         row.querySelector('.pct').textContent = pct.toFixed(0) + '% of total';
       });
       $('budgetTotal').textContent = money(total);
+      if (!paint.counted) { paint.counted = true; countUp($('budgetTotal'), total, money); }
       var delta = $('budgetDelta');
       var diff = total - B.target;
       var inRange = total >= B.rangeLow && total <= B.rangeHigh;

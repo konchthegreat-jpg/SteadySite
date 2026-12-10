@@ -27,9 +27,42 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 1080) setMenu(false); });
   }
 
+  /* motion design: word-level text reveal.
+     Each word fades up from blurred to sharp with a small rise, ~0.05s stagger,
+     fast-then-slow easing, no bounces or scale pops. Plain-text elements only. */
+  function initWords() {
+    var els = document.querySelectorAll('.reveal-words');
+    els.forEach(function (el) {
+      if (el.querySelector('*')) return; /* keep markup intact: block reveal only */
+      var deep = el.classList.contains('display') || el.tagName === 'H1';
+      var step = deep ? 0.06 : 0.045;
+      var words = el.textContent.trim().split(/\s+/);
+      el.textContent = '';
+      words.forEach(function (w, i) {
+        var s = document.createElement('span');
+        s.className = 'w';
+        s.textContent = w;
+        s.style.setProperty('--wd', (i * step).toFixed(3) + 's');
+        el.appendChild(s);
+        el.appendChild(document.createTextNode(' '));
+      });
+    });
+  }
+
+  /* staggered groups: children arrive one after another, one shared speed,
+     evenly spaced. .rv-fade is the opacity-only variant for draggable panels. */
+  function initStagger() {
+    document.querySelectorAll('.reveal-stagger, .rv-fade').forEach(function (el) {
+      el.classList.add('rv-ready');
+      Array.prototype.forEach.call(el.children, function (child, i) {
+        child.style.setProperty('--rd', (Math.min(i, 8) * 0.07).toFixed(2) + 's');
+      });
+    });
+  }
+
   /* scroll reveals */
   function initReveal() {
-    var els = document.querySelectorAll('.reveal');
+    var els = document.querySelectorAll('.reveal, .reveal-words, .reveal-stagger, .rv-fade');
     if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -84,5 +117,5 @@
   function ready(fn) {
     if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn);
   }
-  ready(function () { initReveal(); initBoot(); initLightbox(); });
+  ready(function () { initWords(); initStagger(); initReveal(); initBoot(); initLightbox(); });
 })();

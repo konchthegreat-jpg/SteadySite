@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STEADY · Exploded Anatomy (3D concept model)</title>
-<meta name="description" content="Interactive 3D exploded view of the STEADY concept airframe: the five printed CAD modules, the sweep-stow wing on its vertical pivot axles, the servo-rack-pinion drive, payload door and avionics bay. A concept model, not a built aircraft.">
+<meta name="description" content="Interactive 3D exploded view of the STEADY V10 concept airframe: 34 printed CAD parts, the morphing trailing-edge wing, four vectoring pods and a pusher, the payload drop door and the avionics bay. A concept model, not a built aircraft.">
 <meta name="theme-color" content="#050506">
 <meta property="og:type" content="website">
 <meta property="og:title" content="STEADY · Exploded Anatomy (3D concept model)">
-<meta property="og:description" content="Interactive 3D exploded view of the STEADY concept airframe: the five printed CAD modules, the sweep-stow wing on its vertical pivot axles, the servo-rack-pinion drive, payload door and avionics bay. A concept model, not a built aircraft.">
+<meta property="og:description" content="Interactive 3D exploded view of the STEADY V10 concept airframe: 34 printed CAD parts, the morphing trailing-edge wing, four vectoring pods and a pusher, the payload drop door and the avionics bay. A concept model, not a built aircraft.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,31 +62,31 @@
 
   <div id="webglFail"><div><h2 class="h2">WebGL isn't available</h2><p class="body" style="margin-top:10px;">The exploded view needs hardware 3D. Try a recent Chrome, Edge, Firefox or Safari with hardware acceleration on.</p></div></div>
 
-  <div class="leftStack">
+  <div class="leftStack rv-fade">
   <div class="stage-head glass-sm win" id="stageHead">
     <div class="panel-bar" data-drag="stageHead"><span class="bar-title">About this view</span><span class="pbtns"><button class="pbtn" data-collapse="stageHead" aria-label="Collapse panel">–</button><button class="pbtn" data-close="stageHead" aria-label="Hide panel">×</button></span></div>
     <div class="win-body">
       <div class="eyebrow" style="margin-bottom:8px;">Exploded anatomy</div>
-      <h1 class="h3" style="font-size:21px;">Assembled to disassembled</h1>
+      <h1 class="h3 reveal-words" style="font-size:21px;">Assembled to disassembled</h1>
       <p class="panel-sub" style="margin-top:6px;">Drag to orbit · scroll to zoom · click a part to inspect it. Scrub the slider to pull the airframe apart along its assembly axes.</p>
-      <span class="concept-chip">19 printed CAD parts + wing · dimensions are design targets, not a built airframe</span>
+      <span class="concept-chip">34 printed CAD parts · dimensions are design targets, not a built airframe</span>
     </div>
   </div>
 
   <div class="morph-panel glass-sm win" id="morphPanel">
-    <div class="panel-bar" data-drag="morphPanel"><span class="bar-title">Wing stow drive</span><span class="pbtns"><button class="pbtn" data-collapse="morphPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="morphPanel" aria-label="Hide panel">×</button></span></div>
+    <div class="panel-bar" data-drag="morphPanel"><span class="bar-title">Morphing wing drive</span><span class="pbtns"><button class="pbtn" data-collapse="morphPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="morphPanel" aria-label="Hide panel">×</button></span></div>
     <div class="win-body">
-    <h3>One servo · both wings</h3>
-    <p class="panel-sub">An SG90 servo drives the double-sided rack sled 14.5&nbsp;mm; two 14T pinions on the 6&nbsp;mm axles turn both wings through the same sweep angle, mirror-symmetric.</p>
+    <h3>Six strips · one curve</h3>
+    <p class="panel-sub">The wing steers by changing its curve: six trailing-edge strips form one continuous hinge along the whole span, morphing the section instead of flapping it.</p>
     <div class="morph-readout">
-      <div><div class="n" id="driveSweepVal">0°</div><div class="k">Wing sweep</div></div>
-      <div><div class="n" id="driveRackVal">0.0</div><div class="k">Rack stroke · mm</div></div>
-      <div><div class="n" id="drivePinionVal">0°</div><div class="k">Pinion turn</div></div>
+      <div><div class="n" id="driveSweepVal">0°</div><div class="k">Pod tilt</div></div>
+      <div><div class="n" id="driveRackVal">50%</div><div class="k">TE morph</div></div>
+      <div><div class="n" id="drivePinionVal">11°</div><div class="k">Strip deflection</div></div>
     </div>
-    <p class="morph-note">Wings are NACA-2412 sections (40&nbsp;mm root chord, 12% thick). They rotate about the vertical z-axis axles at x=202, y=±23 and stow chord-flat inside the hull grooves, tips ending just past the V-tail. Stow runs only from the docked airframe.</p>
+    <p class="morph-note">The V10 wing spans 609&nbsp;mm in three panels per side. Its trailing edge is a continuous hinge: the six strips morph together for lift, and the outer pair works as ailerons. The four corner pods vector from hover lift to cruise thrust, and a fifth pusher drives forward flight.</p>
     <div class="chip-row">
       <button class="chip" id="btnFocusWing">Focus wing</button>
-      <button class="chip" id="btnFocusDrive">Focus drive</button>
+      <button class="chip" id="btnFocusDrive">Focus pod</button>
     </div>
     </div>
   </div>
@@ -97,7 +97,7 @@
     <div class="seg" id="chapters" role="tablist" aria-label="Assembly chapters">
       <button data-ch="all" class="on">Full teardown</button>
       <button data-ch="airframe">Airframe</button>
-      <button data-ch="drive">Wing drive</button>
+      <button data-ch="drive">Wing</button>
       <button data-ch="payload">Payload</button>
       <button data-ch="systems">Avionics</button>
     </div>
@@ -118,20 +118,20 @@
       </div>
     </div>
   <div class="side-panel glass-sm win" id="stowPanel">
-    <div class="panel-bar" data-drag="stowPanel"><span class="bar-title">Fold for stow</span><span class="pbtns"><button class="pbtn" data-collapse="stowPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="stowPanel" aria-label="Hide panel">×</button></span></div>
+    <div class="panel-bar" data-drag="stowPanel"><span class="bar-title">Vector &amp; morph</span><span class="pbtns"><button class="pbtn" data-collapse="stowPanel" aria-label="Collapse panel">–</button><button class="pbtn" data-close="stowPanel" aria-label="Hide panel">×</button></span></div>
     <div class="win-body">
-    <h3 class="panel-title">Stow sequence</h3>
+    <h3 class="panel-title">Hover to cruise</h3>
     <div class="morph-row">
-      <span class="row-lbl">Wing sweep</span>
-      <input type="range" class="ios" id="sweepRange" min="0" max="1000" value="0" aria-label="Wing sweep angle">
+      <span class="row-lbl">Pod tilt</span>
+      <input type="range" class="ios" id="sweepRange" min="0" max="1000" value="0" aria-label="Pod tilt angle">
       <span class="mono row-val" id="sweepVal">0°</span>
     </div>
     <div class="morph-row" style="margin-top:8px;">
-      <span class="row-lbl">Wing camber</span>
-      <input type="range" class="ios" id="camberRange" min="0" max="1000" value="500" aria-label="Wing camber morph">
+      <span class="row-lbl">TE morph</span>
+      <input type="range" class="ios" id="camberRange" min="0" max="1000" value="500" aria-label="Trailing-edge morph">
       <span class="mono row-val" id="camberVal">50%</span>
     </div>
-    <p class="panel-sub" style="margin-top:8px;">Scrub to run the full stow: the sled slides forward, the pinions turn, and both wings sweep 93° about their vertical axles into the hull grooves. <b>Stow runs only from the docked airframe.</b> Camber morphs the wing section for more or less lift.</p>
+    <p class="panel-sub" style="margin-top:8px;">Scrub to vector: the four corner pods tilt their discs from vertical lift toward forward cruise while the trailing-edge strips morph the wing's curve. <b>The strips morph anytime; pods vector from the intact airframe.</b></p>
     </div>
   </div>
   </div>
@@ -144,7 +144,7 @@
         <input type="range" class="ios" id="explodeRange" min="0" max="1000" value="0" aria-label="Explode progress">
         <span class="val"><b id="explodeVal">0%</b></span>
       </div>
-      <button class="btn" id="btnStow" aria-pressed="false">Stow</button>
+      <button class="btn" id="btnStow" aria-pressed="false">Cruise</button>
       <button class="btn" id="btnDoors" aria-pressed="false">Doors</button>
       <button class="btn" id="btnProps" aria-pressed="false">Props</button>
       <button class="btn small on" id="btnLabels" aria-pressed="true">Labels</button>
@@ -173,7 +173,7 @@
 <script src="assets/js/site.js"></script>
 <script src="assets/js/engine.js"></script>
 <script src="assets/js/models.js"></script>
-<script src="assets/js/drone.js"></script>
+<script src="assets/js/v10.js"></script>
 <script src="assets/js/anatomy.js"></script>
 </body>
 </html>

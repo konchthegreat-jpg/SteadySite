@@ -268,10 +268,41 @@ footer { border-top: 1px solid var(--line-2); padding: 34px 24px 60px; color: va
 .part-list::-webkit-scrollbar { width: 6px; }
 .part-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 3px; }
 
+/* motion design: word-level text reveal — blur to sharp, small rise, one easing */
+.reveal-words .w {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(0.35em);
+  transition: opacity 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--wd, 0s);
+  will-change: opacity, filter, transform;
+}
+.reveal-words.in .w { opacity: 1; filter: blur(0); transform: none; }
+.reveal.reveal-words { opacity: 1; transform: none; transition: none; }
+
+/* staggered groups: children arrive one after another, evenly spaced.
+   .reveal-stagger moves + fades (static containers); .rv-fade is opacity-only
+   for draggable HUD panels, so panel drag transforms never fight the entrance. */
+.reveal-stagger.rv-ready > *, .rv-fade.rv-ready > * {
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--rd, 0s);
+}
+.reveal-stagger.rv-ready > * { transform: translateY(14px); transition-property: opacity, transform; }
+.reveal-stagger.in > *, .rv-fade.in > * { opacity: 1; transform: none; }
+
+/* proposals: grant cards arrive with one shared speed, evenly spaced */
+.grant { animation: grantRise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes grantRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .acard, .btn { transition: none; }
+  .reveal-words .w, .reveal-words.in .w { transition: none; opacity: 1; filter: none; transform: none; }
+  .reveal-stagger.rv-ready > *, .rv-fade.rv-ready > * { transition: none; opacity: 1; transform: none; }
+  .grant { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-sm, .nav, .lbl3d { background: var(--bg1); backdrop-filter: none; -webkit-backdrop-filter: none; }

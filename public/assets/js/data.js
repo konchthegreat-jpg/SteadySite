@@ -6,7 +6,7 @@
 (function (global) {
   'use strict';
 
-  var REVIEWED = 'December 3, 2026';
+  var REVIEWED = 'December 10, 2026';
 
   var sources = {
     sfsProgram: { label: 'Society for Science — STEM Research Grants (program page)', url: 'https://www.societyforscience.org/stem-outreach-programs/stem-research-grants/', checked: true },
@@ -16,7 +16,15 @@
     ijasContests: { label: 'Illinois Junior Academy of Science — Additional Contests (President’s Research Grant)', url: 'https://www.ijas.org/additional-contests', checked: true },
     ijasIsef: { label: 'Illinois Junior Academy of Science — ISEF (SRC deadlines)', url: 'https://www.ijas.org/isef', checked: true },
     ijasState: { label: 'Illinois Junior Academy of Science — State Exposition 2027', url: 'https://www.ijas.org/state', checked: true },
-    ijasHome: { label: 'Illinois Junior Academy of Science — home (regional fairs)', url: 'https://www.ijas.org/', checked: true }
+    ijasHome: { label: 'Illinois Junior Academy of Science — home (regional fairs)', url: 'https://www.ijas.org/', checked: true },
+    taf612: { label: 'Toshiba America Foundation — Grants for Grades 6–12', url: 'https://toshiba.com/taf/612-2/', checked: true },
+    tafNews: { label: 'Toshiba America Foundation — 2026 grant announcement (decision deadlines)', url: 'https://news.toshiba.com/press-releases/press-release-details/2026/Toshiba-Announces-119704-in-Grants-for-27-Innovative-STEM-Classroom-Projects/default.aspx', checked: true },
+    exploravision: { label: 'Toshiba/NSTA ExploraVision — Rules & Requirements', url: 'https://www.exploravision.org/rules-requirements/', checked: true },
+    exploravisionNsta: { label: 'NSTA — Toshiba/NSTA kick off 35th annual ExploraVision competition', url: 'https://www.nsta.org/press-release/toshiba-nsta-kickoff-35th-annual-exploravision-competition', checked: true },
+    ecybermission: { label: 'eCYBERMISSION — competition home (AEOP / NSTA)', url: 'https://www.ecybermission.com/', checked: true },
+    ecybermissionDates: { label: 'eCYBERMISSION — Important Dates', url: 'https://ecybermission.com/ImportantDates', checked: true },
+    samsungSft: { label: 'Samsung — Solve for Tomorrow (official page)', url: 'https://www.samsung.com/us/solvefortomorrow/', checked: true },
+    samsungNews: { label: 'Samsung Newsroom — 17th annual Solve for Tomorrow opens', url: 'https://news.samsung.com/us/samsung-opens-applications-17th-annual-solve-for-tomorrow-competition/', checked: true }
   };
 
   var grants = [
@@ -142,6 +150,106 @@
       ],
       flags: [],
       links: [sources.ipef]
+    },
+    {
+      id: 'taf',
+      name: 'Grants for Grades 6–12',
+      org: 'Toshiba America Foundation (TAF)',
+      amount: 'Up to $5,000 for a grades 6–12 classroom project',
+      amountShort: 'Up to $5,000',
+      deadlineText: 'Rolling — decision dates Mar 1, Jun 1, Sep 1, Dec 1 for $5,000-or-less requests',
+      opens: null,
+      closes: '2027-03-01T23:59:59-06:00',
+      applicationAvailable: true,
+      applicant: 'Classroom teacher (grades 6–12 STEM), online application.',
+      eligibility: [
+        'Classroom teachers in grades 6–12 at U.S. schools apply online for a project they will run with their own students.',
+        'Funds hands-on, project-based STEM learning; grants are paid to the school.',
+        'A school may not hold more than one TAF grant at a time, and previous grantees must finish final reports before reapplying.'
+      ],
+      conditions: [
+        'The 2026 press release lists decision deadlines of March 1, June 1, September 1 and December 1 for requests of $5,000 or less; larger requests have separate deadlines. Confirm the current schedule on the official page before applying.',
+        'The guidelines exclude general computer hardware, salaries, textbooks, conferences and capital projects — the request must be a teacher-designed classroom project.',
+        'A strong fit for STEADY: Ms. Mezo would apply as the teacher, with STEADY materials as the classroom project.'
+      ],
+      flags: [
+        { kind: 'fit', text: 'Teacher-led: the classroom teacher applies; students do not apply directly.' }
+      ],
+      links: [sources.taf612, sources.tafNews]
+    },
+    {
+      id: 'exploravision',
+      name: 'ExploraVision (35th annual)',
+      org: 'Toshiba / NSTA',
+      amount: '$10,000 U.S. EE savings bond at maturity per first-place national winner; $5,000 per second-place winner',
+      amountShort: 'Bonds up to $10,000',
+      deadlineText: 'Jan 27, 2027 · 8 p.m. Eastern (coach submits)',
+      opens: null,
+      closes: '2027-01-27T20:00:00-05:00',
+      applicationAvailable: true,
+      applicant: 'Coach or mentor submits the team project online.',
+      eligibility: [
+        'Teams of 2–4 students in grades K–12; the team competes in the grade band of its oldest member (grades 10–12 = high school band).',
+        'Students must be U.S. or Canadian citizens, full-time enrolled, and living in the U.S., U.S. territories or Canada.',
+        'Free to enter; every team that submits receives an entry certificate, a gift and judge feedback.'
+      ],
+      conditions: [
+        'The entry is a paper project: title, 150-word abstract, project description (up to 11 pages), bibliography and five sample webpages, submitted by the coach before the deadline.',
+        'The competition asks teams to envision an existing technology as it could exist in 10+ years — STEADY would be entered as a future morphing-wing rescue UAV concept.',
+        'It is a prize competition, not a grant: winnings are savings bonds and technology prizes, not project funding.'
+      ],
+      flags: [
+        { kind: 'fit', text: 'Prize competition: rewards the concept write-up, not materials funding. Dates have differed between sources in past cycles — confirm at exploravision.org before scheduling.' }
+      ],
+      links: [sources.exploravision, sources.exploravisionNsta]
+    },
+    {
+      id: 'ecybermission',
+      name: 'eCYBERMISSION (25th annual)',
+      org: 'U.S. Army Educational Outreach Program / NSTA',
+      amount: 'U.S. EE savings bonds; value varies by award level (state, regional, national)',
+      amountShort: 'Savings bonds',
+      deadlineText: 'Registration closes Feb 24, 2027 · Mission Folder due Mar 3, 2027',
+      opens: null,
+      closes: '2027-02-24T23:59:59-06:00',
+      applicationAvailable: true,
+      applicant: 'Adult Team Advisor registers and leads a team of 2–4 students.',
+      eligibility: [
+        'Students in grades 6–9 attending U.S. or DoDEA schools; teams of 2–4 in the same grade, led by an adult Team Advisor.',
+        'Team members must be U.S. citizens or legal permanent residents.',
+        'Free, web-based competition: teams pick a community problem, investigate it, and submit a Mission Folder.'
+      ],
+      conditions: [
+        'Registration closes Feb 24, 2027 and Mission Folders are due Mar 3, 2027, per the official Important Dates page.',
+        'An advisor Mini-Grant program can add project-supply funds; the 2026–27 $250 kickstarter bonus required registration by Sept 20, 2026 (passed). Confirm current mini-grant terms on the official page.',
+        'Winning teams must pass validation, including a review of team make-up, Mission Folder contents and citizenship status.'
+      ],
+      flags: [
+        { kind: 'fit', text: 'Grade limit: open to grades 6–9 only. STEADY is eligible only if every team member is in grade 9 or below — check before registering.' }
+      ],
+      links: [sources.ecybermission, sources.ecybermissionDates]
+    },
+    {
+      id: 'samsung-sft',
+      name: 'Solve for Tomorrow (17th annual)',
+      org: 'Samsung',
+      amount: 'Prize packages up to $50,000 for the school (technology and classroom prizes)',
+      amountShort: 'Up to $50,000 (school prizes)',
+      deadlineText: 'Closed Dec 7, 2026 (extended deadline)',
+      opens: null,
+      closes: '2026-12-07T12:00:00-05:00',
+      applicationAvailable: false,
+      applicant: 'Teacher applies on behalf of a student team (grades 6–12).',
+      eligibility: [
+        'U.S. public school students in grades 6–12, working with their teacher, propose a STEM solution to a problem in their community.',
+        'Prizes are awarded to the school, not to individuals.'
+      ],
+      conditions: [
+        'The 2026–27 window closed Dec 7, 2026 (extended from Nov 23). Semi-finalists are announced Jan 20, 2027.',
+        'This cycle cannot be entered. The next cycle has not been announced — past cycles open in late summer or fall; watch the official page from August 2027.'
+      ],
+      flags: [],
+      links: [sources.samsungSft, sources.samsungNews]
     }
   ];
 
@@ -169,6 +277,9 @@
     { date: '2027-02-15', label: 'IJAS registration', detail: 'From the team dossier. Not yet shown on an official IJAS page; confirm with your regional chair.', confirmed: false, source: sources.ijasHome },
     { date: '2027-02-01', end: '2027-03-31', label: 'IJAS regional fairs', detail: 'February–March. Exact dates vary by region.', confirmed: false, source: sources.ijasHome, fuzzy: true },
     { date: '2027-04-05', end: '2027-04-19', label: 'IPEF Spring Teacher Grant window', detail: '$500 grants. Checks by April 30, 2027.', confirmed: true, source: sources.ipef },
+    { date: '2027-01-27', label: 'ExploraVision entry deadline', detail: '8 p.m. Eastern. Coach submits the team project online.', confirmed: true, source: sources.exploravision },
+    { date: '2027-02-24', label: 'eCYBERMISSION registration closes', detail: 'Teams of 2–4 (grades 6–9) plus an adult Team Advisor. Mission Folders due Mar 3, 2027.', confirmed: true, source: sources.ecybermissionDates },
+    { date: '2027-03-01', label: 'Toshiba America Foundation decision date', detail: 'Next decision date for grades 6–12 requests of $5,000 or less.', confirmed: true, source: sources.tafNews },
     { date: '2027-04-15', label: 'IJAS President’s Research Grant (posted, unconfirmed)', detail: 'Shown on the IJAS page, but the application link still says “coming soon”.', confirmed: false, source: sources.ijasContests },
     { date: '2027-04-30', end: '2027-05-01', label: 'IJAS State Exposition', detail: 'Renaissance Coliseum, Bradley University, Peoria, Illinois.', confirmed: true, source: sources.ijasState }
   ];

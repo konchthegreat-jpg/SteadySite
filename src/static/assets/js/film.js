@@ -129,12 +129,16 @@ const TOUR = [
   { part: 'R2_Tail_VTail',        label: 'R2 tail + V-tail',     dir: [0.9, 0.5, 0.5],  dist: 560 },
   { part: 'Rear_Pusher_Prop',     label: 'rear pusher prop',     dir: [1, 0.4, 0.25],   dist: 400 },
 ];
-/* progress anchors: 14 panels -> max scroll 13 viewports */
+/* progress anchors, in viewports: one viewport per sheet gap.
+   Panel 5 = print, panels 6-12 = tour items, panel 13 = data list,
+   everything after is text sheets that ride the closing camera move. */
+const PANEL_COUNT = document.querySelectorAll('.panel').length;
+const V = Math.max(1, PANEL_COUNT - 1); /* viewports of scroll */
 const P = {
-  explodeEnd: 5 / 13,     /* fully exploded by the print section */
-  holdEnd: 7 / 13,        /* exploded hold through the tour transition */
-  tourStart: 7.5 / 13,
-  tourEnd: 13 / 13 - 0.5 / 13,
+  explodeEnd: 5 / V,     /* fully exploded by the print section */
+  holdEnd: 7 / V,        /* exploded hold through the tour transition */
+  tourStart: 7.5 / V,
+  tourEnd: 12.5 / V,     /* tour closes just before the data list */
 };
 const TOUR_SPAN = P.tourEnd - P.tourStart;
 

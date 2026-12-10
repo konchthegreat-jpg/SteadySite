@@ -1,8 +1,8 @@
 /* Anatomy page — interactive exploded 3D view of STEADY (real CAD parts). */
 (function () {
   'use strict';
-  if (!window.SteadyEngine || !window.SteadyDrone || !window.SteadyModels) return;
-  const E = window.SteadyEngine, SD = window.SteadyDrone;
+  if (!window.SteadyEngine || !window.SteadyV10 || !window.SteadyModels) return;
+  const E = window.SteadyEngine, SD = window.SteadyV10;
   const { M4, V3, clamp, lerp, smooth01 } = E;
 
   const canvas = document.getElementById('stageCanvas');
@@ -101,7 +101,7 @@
       labelsHost.appendChild(el);
       labels.push({ p, el });
     });
-    hint('CAD assembly loaded \u2014 19 printed parts + wing');
+    hint('V10 assembly loaded \u2014 34 printed parts');
     requestAnimationFrame(frame);
   }).catch((err) => {
     listEl.innerHTML = '<div class="panel-sub" style="padding:6px 2px;">Could not load the 3D model: ' + err.message + '</div>';
@@ -169,8 +169,7 @@
     rangeVal.textContent = Math.round(t * 100) + '%';
     $('btnAssemble').setAttribute('aria-pressed', t < 0.1 ? 'true' : 'false');
     $('btnExplode').setAttribute('aria-pressed', t > 0.9 ? 'true' : 'false');
-    const canStow = docked();
-    if (sweepRange.disabled !== !canStow) sweepRange.disabled = !canStow;
+    if (sweepRange.disabled) sweepRange.disabled = false;
     if (!sweepScrub) sweepRange.value = Math.round(ui.sweep.cur * 1000);
     sweepRange.style.setProperty('--fill', (ui.sweep.cur * 100) + '%');
     sweepVal.textContent = Math.round(SD.dims.sweepMax * 180 / Math.PI * ui.sweep.cur) + '\u00b0';
@@ -182,23 +181,12 @@
   });
   $('btnExplode').addEventListener('click', () => { setTarget(ui.explode, 1, 0.4); });
 
-  let stowPending = null;
   $('btnStow').addEventListener('click', (e) => {
     const on = ui.sweep.target < 0.5;
-    if (on && !docked()) {
-      setTarget(ui.explode, 0, 0.3);
-      setTarget(ui.doors, 0);
-      hint('Docking the airframe first \u2014 the stow sequence runs from the assembled state');
-      clearTimeout(stowPending);
-      stowPending = setTimeout(() => { setTarget(ui.sweep, 1); $('btnStow').classList.add('on'); }, 950);
-      e.currentTarget.classList.remove('on');
-      return;
-    }
-    clearTimeout(stowPending);
     setTarget(ui.sweep, on ? 1 : 0);
     e.currentTarget.classList.toggle('on', on);
     e.currentTarget.setAttribute('aria-pressed', String(on));
-    if (on) setTarget(ui.explode, Math.min(ui.explode.target, 0.08));
+    if (on) hint('Pods vectoring to cruise \u2014 discs tilting aft');
   });
   $('btnDoors').addEventListener('click', (e) => {
     const on = ui.doors.target < 0.5;
@@ -231,10 +219,10 @@
 
   /* focus buttons */
   $('btnFocusWing').addEventListener('click', () => {
-    controls.set({ yaw: -1.15, pitch: 0.30, dist: 0.5, target: [0.0, 0.0, 0.05] });
+    controls.set({ yaw: -1.15, pitch: 0.30, dist: 0.55, target: [0.005, 0.0, 0.10] });
   });
   $('btnFocusDrive').addEventListener('click', () => {
-    controls.set({ yaw: -0.6, pitch: 0.5, dist: 0.4, target: [0.0, -0.03, 0.0] });
+    controls.set({ yaw: -0.6, pitch: 0.45, dist: 0.35, target: [-0.15, 0.0, 0.11] });
   });
 
   /* isolate */
@@ -266,7 +254,7 @@
   });
 
   /* ---------------- labels ---------------- */
-  const LABELLED = ['M1', 'M2', 'M3', 'M4', 'M5', 'V_tail', 'WingR', 'Hatch', 'Rack', 'Pinion_R', 'Door', 'Tray_Uno', 'Axle_R', 'RotorFR'];
+  const LABELLED = ['N1_Nose', 'N2_Electronics_Bay', 'R2_Tail_VTail', 'W_Wing_Center', 'Right_Outer_Aileron', 'Hatch_Lid', 'Electronics_Tray_Uno', 'Payload_Door', 'Front_Right_Arm_Upper', 'Front_Right_Prop', 'Rear_Pusher_Prop', 'R1_Rear_Body'];
   const labelsHost = $('labels');
   const labels = [];
 
@@ -322,11 +310,12 @@
     if (ui.isolate && ui.selected) applyIsolate();
     syncUI();
 
-    /* drive readouts */
-    const sweepDeg = SD.dims.sweepMax * 180 / Math.PI * ui.sweep.cur;
-    $('driveSweepVal').textContent = Math.round(sweepDeg) + '\u00b0';
-    $('driveRackVal').textContent = (14.5 * ui.sweep.cur).toFixed(1);
-    $('drivePinionVal').textContent = Math.round(95 * ui.sweep.cur) + '\u00b0';
+    /* drive readouts: pod tilt, TE morph, strip deflection */
+    const tiltDeg = SD.dims.sweepMax * 180 / Math.PI * ui.sweep.cur;
+    const morphFrac = drone.state.morph || 0;
+    $('driveSweepVal').textContent = Math.round(tiltDeg) + '\u00b0';
+    $('driveRackVal').textContent = Math.round(morphFrac * 100) + '%';
+    $('drivePinionVal').textContent = Math.round(morphFrac * 22) + '\u00b0';
 
     for (const p of drone.parts) p.emissive = (p === ui.selected) ? [0.05, 0.22, 0.6] : [0, 0, 0];
 
