@@ -4,7 +4,7 @@ Website for STEADY, a student-led morphing-wing VTOL UAV research concept at Met
 
 | Page | File | What it shows |
 |---|---|---|
-| Home | `index.html` | Live 3D CAD model beside the title, purpose, origins, honest project status, next funding dates |
+| Home | `index.html` | V10 scroll film: a scroll-locked three.js walk through the display-grade V10 general arrangement (own GLB model + `film.css`/`film.js`/`film-boot.js`; site nav hidden, HUD link row instead) |
 | Research | `research.html` | The one testable question, hypothesis, fixed-PID baseline, variables, staged method with safety gates, limitations, ISEF readiness (66 to 82) |
 | Engineering log | `log.html` | First-round ISEF brainstorm (5 concepts), all 7 scored concepts with schematics and assessments, the VTOL architecture, all 9 whiteboards |
 | Anatomy | `anatomy.html` | Exploded 3D CAD model built from the 19 printed STL parts, colored by module: morphing wings (camber + 93° sweep drive), fold-away tilt rotors, payload doors, trays, axles |

@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>STEADY · Student Research Concept: Morphing-Wing VTOL UAV</title>
-<meta name="description" content="STEADY is a student-led engineering research concept at Metea Valley High School: a sweep-wing VTOL UAV for search-and-rescue support. Explore the engineering log, the 3D CAD model, the flight-lab simulation and the funding proposals.">
+<title>STEADY V10 — general arrangement</title>
+<meta name="description" content="STEADY is a search-and-rescue payload-delivering UAV research project with morphing wings and thrust-vectoring motor pods. Scroll to take the airframe apart.">
 <meta name="theme-color" content="#050506">
 <meta property="og:type" content="website">
-<meta property="og:title" content="STEADY · Student Research Concept: Morphing-Wing VTOL UAV">
-<meta property="og:description" content="STEADY is a student-led engineering research concept at Metea Valley High School: a sweep-wing VTOL UAV for search-and-rescue support. Explore the engineering log, the 3D CAD model, the flight-lab simulation and the funding proposals.">
+<meta property="og:title" content="STEADY V10 — general arrangement">
+<meta property="og:description" content="STEADY is a search-and-rescue payload-delivering UAV research project with morphing wings and thrust-vectoring motor pods. Scroll to take the airframe apart.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap">
 <link rel="stylesheet" href="assets/css/theme.css">
 <link rel="stylesheet" href="assets/css/site.css">
-
+<link rel="stylesheet" href="assets/css/film.css?v=1"> <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script> <script src="assets/js/film-boot.js"></script>
 </head>
-<body class="">
+<body class="film">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="nav">
@@ -40,7 +40,7 @@
     <a href="proposals.html" class="tab-new">Proposals</a>
   </nav>
   <div class="right">
-    <span class="status-pill">Research concept · V3.0</span><a class="btn primary small hide-sm" href="proposals.html">Funding proposals</a>
+    
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -55,265 +55,206 @@
   <a href="proposals.html">Proposals <span>Funding · budget · timeline</span></a>
 </nav>
 
-<!-- ================= BOOT LOADER ================= -->
-<div id="boot" aria-hidden="true">
-  <div class="boot-inner">
-    <svg class="logo-mark lg-boot" width="72" height="72" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <g class="lg-arm"><path d="M32 32 L18 18" class="lg-stroke"/><circle cx="14.5" cy="14.5" r="6.5" class="lg-rotor lg-r1"/></g>
-      <g class="lg-arm"><path d="M32 32 L46 18" class="lg-stroke"/><circle cx="49.5" cy="14.5" r="6.5" class="lg-rotor lg-r2"/></g>
-      <g class="lg-arm"><path d="M32 32 L18 46" class="lg-stroke"/><circle cx="14.5" cy="49.5" r="6.5" class="lg-rotor lg-r3"/></g>
-      <g class="lg-arm"><path d="M32 32 L46 46" class="lg-stroke"/><circle cx="49.5" cy="49.5" r="6.5" class="lg-rotor lg-r4"/></g>
-      <path d="M32 24.5 L39.5 32 L32 39.5 L24.5 32 Z" class="lg-stroke lg-core"/>
-    </svg>
-    <div class="boot-word">STEADY</div>
-    <div class="boot-bar"><span></span></div>
-    <div class="boot-sub">loading concept model</div>
-  </div>
+<div id="main"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+
+<div class="frame" aria-hidden="true"></div>
+
+<header class="hud">
+  <span class="hud-mark">STEADY</span>
+  <span class="hud-title" id="hudView">General arrangement</span>
+  <span class="hud-title optional">AK · research airframe</span>
+  <nav class="hud-links" aria-label="Site pages">
+    <a href="anatomy.html">Anatomy</a>
+    <a href="flight.html">Flight lab</a>
+    <a href="log.html">Log</a>
+    <a href="research.html">Research</a>
+    <a href="proposals.html">Proposals</a>
+  </nav>
+</header>
+
+<div class="titleblock" aria-hidden="true">
+  <span class="tb-progress" id="tbProgress"></span>
+  <span class="tb-cell tb-title"><b>Title</b><span id="tbTitle">Steady V10 — general arrangement</span></span>
+  <span class="tb-cell optional"><b>Drawing no</b>STY-V10-GA</span>
+  <span class="tb-cell optional"><b>Scale</b>1 : 4</span>
+  <span class="tb-cell optional"><b>Rev</b>C</span>
+  <span class="tb-cell tb-sheet"><b>Sheet</b><span id="tbSheet">01 / 14</span></span>
 </div>
 
-<main id="main">
-<!-- ================= HERO ================= -->
-<section class="hero" aria-labelledby="heroTitle">
-  <canvas id="streaks" aria-hidden="true"></canvas>
-  <div class="hero-veil" aria-hidden="true"></div>
+<main id="story">
 
-  <div class="hero-grid">
-    <div class="hero-copy glass">
-      <div class="eyebrow" style="margin-bottom:12px;">STEADY · Student engineering research · Metea Valley High School</div>
-      <h1 class="display serif" id="heroTitle">Holds still.<br>Moves <span style="color:var(--blue-hi)">when it matters.</span></h1>
-      <p class="body" style="max-width:48ch;margin:16px 0 0;">
-        A student-led concept for a <b>sweep-wing VTOL UAV</b> that folds into a pack-able
-        slab and delivers a single <b>emergency-ration pack</b> where roads can't reach.
-        A research concept — not a certified aircraft.
-      </p>
-      <div class="status-strip">
-        <span class="chip-static"><span class="dot" aria-hidden="true"></span><b>Prototype in development</b></span>
-        <span class="chip-static warn"><span class="dot" aria-hidden="true"></span>Materials target <b>≈$650</b> · not raised</span>
+  <section class="panel" data-panel="hero" data-view="General arrangement" data-title="Steady V10 — general arrangement">
+    <div class="copy">
+      <p class="eyebrow reveal">STY-V10-GA · general arrangement</p>
+      <h1 class="display reveal">Steady under pressure.</h1>
+      <div class="dimline reveal" aria-label="Overall length 424 millimetres">
+        <span class="dim-rule"></span>
+        <span>424 mm</span>
+        <span class="dim-rule"></span>
       </div>
+      <p class="lede reveal">A search-and-rescue payload UAV by AK. Scroll to take it apart.</p>
+      <p class="scroll-cue reveal">Scroll · the sheets advance<span class="cue-line" aria-hidden="true"></span></p>
     </div>
-    <div class="hero-model glass-sm">
-      <canvas id="heroCanvas" aria-label="Interactive 3D CAD model of the STEADY concept airframe. Drag to orbit." role="application" tabindex="0"></canvas>
-      <div class="hero-model-tag">
-        <span class="panel-tag">Concept CAD model · drag to orbit</span>
-        <span class="panel-tag mono" id="heroWingState">wings out</span>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <div class="action-block glass">
-    <div class="action-cards">
-      <a class="acard" href="log.html">
-        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></span>
-        <span class="t">Engineering log</span>
-        <span class="d">Seven concepts, scored. Every whiteboard and schematic.</span>
-      </a>
-      <a class="acard" href="anatomy.html">
-        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg></span>
-        <span class="t">Exploded anatomy</span>
-        <span class="d">The 3D CAD model: sweep the wings, open the bays, inspect every part.</span>
-      </a>
-      <a class="acard" href="flight.html">
-        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5a2.2 2.2 0 0 0-3.1-3.1L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5-.3.4-.2.9 0 1.3L7 12l-2 2H3l-1 1 3 2 2 3 1-1v-2l2-2 3.9 3.3c.4.3.9.3 1.3 0 .4-.2.6-.6.5-1.1z"/></svg></span>
-        <span class="t">Flight lab</span>
-        <span class="d">An in-browser simulation of the concept. Not test data.</span>
-      </a>
-      <a class="acard" href="proposals.html">
-        <span class="ico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-        <span class="t">Proposals</span>
-        <span class="d">Funding opportunities, the $650 budget and the timeline.</span>
-      </a>
+  <section class="panel" data-panel="question" data-align="left" data-view="The question" data-title="Design question and intent">
+    <div class="copy">
+      <p class="eyebrow reveal">Note 1 · design intent</p>
+      <h2 class="headline reveal">How do morphing wings and vectoring motors hold up on long rescue runs?</h2>
+      <p class="body reveal">Surfaces that flow along the whole trailing edge. Pods that tilt the thrust itself. Payload low and central.</p>
+      <p class="note reveal"><span>Span 609 mm</span><span>Height 111 mm</span><span>34 parts</span></p>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ================= PURPOSE ================= -->
-<section class="land-section" id="purpose">
-  <div class="reveal center">
-    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Purpose<span class="spectrum" aria-hidden="true"></span></div>
-    <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">The first hour of a rescue decides everything.</h2>
-    <p class="body" style="max-width:66ch;margin:18px auto 0;">
-      When roads flood or ridgelines collapse, the fastest route to a survivor can be straight up,
-      then straight out. Our mission, from the team whiteboard: <b>a search-and-rescue drone with
-      morphing sweep-stow wings, four tilt rotors for VTOL, and a dynamic autonomous system,
-      built for life-saving payload delivery.</b> The airframe carries a <b>600&nbsp;mm wing</b> that
-      folds into a <b>≈480&nbsp;mm slab</b>. The part we can actually test this season is narrower —
-      it's on the <a href="research.html">Research page</a>.
-    </p>
-  </div>
-  <div class="duo reveal">
-    <div class="fire-panel glass-sm">
-      <canvas id="fireCanvas" aria-label="Illustrative 3D render: the STEADY concept model hovering over a forest fire line"></canvas>
-      <div class="panel-tag">Concept render · illustrative scene</div>
+  <section class="panel" data-panel="wings" data-align="right" data-view="Section B-B · wing" data-title="Morphing wing, trailing edge detail">
+    <div class="copy">
+      <p class="eyebrow reveal">Section B-B · morphing wing</p>
+      <h2 class="headline reveal">One surface, the whole span.</h2>
+      <p class="body reveal">Three trailing-edge strips steer by changing the wing's curve — morphing, not flapping.</p>
+      <p class="note reveal"><span>4 mm spar</span><span>3 TE strips</span><span>0° dihedral</span></p>
     </div>
-    <div class="fire-copy">
-      <h3 class="h3">What it would carry, and why</h3>
-      <p class="body" style="font-size:14.5px;">
-        The forward bay holds <b>one mission payload</b>: an emergency-ration pack on a
-        69 × 56&nbsp;mm tray, released through the quarter-turn belly door. No catch-all cargo bay —
-        the airframe is sized around the one payload it is meant for. Bay geometry is a design
-        target, not a tested system.
-      </p>
-      <div class="kv"><span class="k">Payload tray footprint</span><span class="v mono">69 × 56 mm</span></div>
-      <div class="kv"><span class="k">Release</span><span class="v mono">belly door · quarter-turn latch</span></div>
-      <div class="kv" style="border-bottom:none;"><span class="k">Build status</span><span class="v mono">prototype in development</span></div>
-    </div>
-  </div>
-  <div class="stat-row reveal" role="list" aria-label="Concept design targets">
-    <div class="stat" role="listitem"><div class="n">600<small>mm</small></div><div class="k">Deployed span · target</div></div>
-    <div class="stat" role="listitem"><div class="n">≈480</div><div class="k">Stowed length · mm</div></div>
-    <div class="stat" role="listitem"><div class="n">400<small>mm</small></div><div class="k">Fuselage length</div></div>
-    <div class="stat" role="listitem"><div class="n">19</div><div class="k">Printed CAD parts</div></div>
-  </div>
-</section>
+  </section>
 
-<!-- ================= ORIGINS ================= -->
-<section class="land-section" id="origins">
-  <div class="reveal center">
-    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Origins<span class="spectrum" aria-hidden="true"></span></div>
-    <h2 class="h2 serif" style="margin:12px auto 0;max-width:26ch;">Scored out of seven research concepts.</h2>
-    <p class="body" style="max-width:62ch;margin:18px auto 0;">
-      STEADY comes from our ISEF engineering log: <a href="log.html#first-round">five problem statements</a>
-      scored in a first-round brainstorm, widened to seven, each scored out of 100. The strongest feed the
-      airframe; the gaps they left became our design brief.
-    </p>
-  </div>
-  <div class="duo reveal">
-    <div class="fire-copy">
-      <h3 class="h3">How the airframe earned its shape</h3>
-      <p class="body" style="font-size:14.5px;">
-        Every assembly traces to a scored concept. The sweep-stow wing builds on adaptive compliant
-        mechanisms (96); stability on autonomous quadcopter control (94) and Skyprobe thrust vectoring
-        (93); navigation on the EGA-AI forest brief (86). Full reasoning in the <a href="log.html">engineering log</a>.
-      </p>
-      <div class="kv"><span class="k">Adaptive compliant mechanisms</span><span class="v mono">96</span></div>
-      <div class="kv"><span class="k">Autonomous quadcopter control</span><span class="v mono">94</span></div>
-      <div class="kv" style="border-bottom:none;"><span class="k">Thrust vectoring · forest navigation</span><span class="v mono">93 · 86</span></div>
+  <section class="panel" data-panel="thrust" data-align="left" data-view="Section C-C · propulsion" data-title="Thrust-vectoring pods and pusher">
+    <div class="copy">
+      <p class="eyebrow reveal">Section C-C · thrust vectoring</p>
+      <h2 class="headline reveal">Four pods and a pusher.</h2>
+      <p class="body reveal">Tilting motor pods steer with thrust; a fifth motor pushes from the tail for cruise.</p>
+      <p class="note reveal"><span>4 × pods</span><span>1 × pusher</span><span>33 mm clearance</span></p>
     </div>
-    <div class="fire-panel glass-sm">
-      <canvas id="originsCanvas" aria-label="3D render: the STEADY concept model slowly exploding and reassembling"></canvas>
-      <div class="panel-tag">Concept model · part by part</div>
-    </div>
-  </div>
-  <div class="grid4 reveal" style="margin-top:40px;">
-    <div class="glass-sm" style="padding:20px;">
-      <h3 class="h3" style="margin-bottom:8px;">Morphing, sweep-stow wings</h3>
-      <p class="body" style="font-size:14px;margin:0;">One servo sweeps both NACA-2412 wings 93° into the hull grooves; the section morphs camber for more or less lift. A 600&nbsp;mm span that packs into a ~480&nbsp;mm slab.</p>
-    </div>
-    <div class="glass-sm" style="padding:20px;">
-      <h3 class="h3" style="margin-bottom:8px;">Four tilt rotors</h3>
-      <p class="body" style="font-size:14px;margin:0;">Fold-away arms carry four rotors that lift the airframe vertically, then pitch forward to drive wing-borne cruise — VTOL without a separate lift system.</p>
-    </div>
-    <div class="glass-sm" style="padding:20px;">
-      <h3 class="h3" style="margin-bottom:8px;">Redundant autonomy</h3>
-      <p class="body" style="font-size:14px;margin:0;">A dynamic PID with duplicated sensing and a failsafe mode, evaluated by injecting sensor faults. The concepts we built on had no redundancy.</p>
-    </div>
-    <div class="glass-sm" style="padding:20px;">
-      <h3 class="h3" style="margin-bottom:8px;">Cooling, still open</h3>
-      <p class="body" style="font-size:14px;margin:0;">Heat from motors and avionics is an unresolved issue. The concept model shows a fractal-channel plate as one candidate; fire-insulating material is another.</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- ================= STATUS ================= -->
-<section class="land-section" id="status">
-  <div class="reveal center">
-    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Where we stand<span class="spectrum" aria-hidden="true"></span></div>
-    <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">An honest snapshot of the project.</h2>
-  </div>
-  <div class="duo reveal" style="align-items:start;">
-    <div class="card">
-      <div class="k">Project status</div>
-      <div class="kv"><span class="k">Stage</span><span class="v">Research concept / prototype in development</span></div>
-      <div class="kv"><span class="k">Materials estimate</span><span class="v">$650 (range $600–$700)</span></div>
-      <div class="kv"><span class="k">Funds raised</span><span class="v">$0, not raised</span></div>
-      <div class="kv"><span class="k">Applications</span><span class="v">None submitted</span></div>
-      <div class="kv"><span class="k">Testing approach</span><span class="v">Controlled, fixture-based, school-supervised</span></div>
-      <div class="kv"><span class="k">Faculty sponsor</span><span class="v">Ms. Mezo, teacher at Metea Valley High School</span></div>
-      <p style="margin-top:14px;font-size:13px;color:var(--fg-3);">No outdoor or free-flight testing happens without explicit school approval, qualified supervision and applicable regulatory review.</p>
+  <section class="panel" data-panel="payload" data-align="right" data-view="Section D-D · bay" data-title="Payload bay and drop door">
+    <div class="copy">
+      <p class="eyebrow reveal">Section D-D · payload bay</p>
+      <h2 class="headline reveal">The load rides low.</h2>
+      <p class="body reveal">Ventral bay keeps the centre of gravity honest; the belly door drops the load.</p>
+      <p class="note reveal"><span>Drop door</span><span>Turn-button latch</span></p>
     </div>
-    <div>
-      <div class="card" style="padding:20px;">
-        <div class="k">Next funding dates</div>
-        <div class="deadline-list" id="nextDeadlines">
-          <p style="font-size:14px;">See the <a href="proposals.html#opportunities">funding opportunities</a> for current deadlines.</p>
-        </div>
-        <p style="margin-top:14px;font-size:12.5px;color:var(--fg-3);">Last reviewed: December 3, 2026 · Verify before applying. Dates are subject to organizer confirmation.</p>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- ================= EXPLORE ================= -->
-<section class="land-section" id="explore">
-  <div class="reveal center">
-    <div class="eyebrow"><span class="spectrum" aria-hidden="true"></span>Explore<span class="spectrum" aria-hidden="true"></span></div>
-    <h2 class="h2 serif" style="margin:12px auto 0;max-width:24ch;">One concept. Six ways in.</h2>
-  </div>
-  <div class="explore-grid reveal">
-    <a class="explore-card" href="research.html">
-      <span class="k">Research</span><span class="t">Question, hypothesis &amp; method</span>
-      <span class="d">The testable question, the fixed-configuration baseline, variables, outcomes, limitations, and our safety approach.</span>
-      <span class="go">Read the research plan →</span>
-    </a>
-    <a class="explore-card" href="log.html">
-      <span class="k">Engineering log</span><span class="t">Seven concepts, nine whiteboards</span>
-      <span class="d">The full ISEF concept evaluation: approach, schematics, pluses, minuses, our opening and every whiteboard photo.</span>
-      <span class="go">Open the log →</span>
-    </a>
-    <a class="explore-card" href="anatomy.html">
-      <span class="k">System concept</span><span class="t">Exploded anatomy</span>
-      <span class="d">The real CAD assembly: 19 printed parts, morphing wings, tilt-rotor arms, payload bay and avionics — every part inspectable.</span>
-      <span class="go">Open the 3D model →</span>
-    </a>
-    <a class="explore-card" href="anatomy.html">
-      <span class="k">System concept</span><span class="t">Wing stow drive</span>
-      <span class="d">Run the stow sequence: servo → 14.5&nbsp;mm rack stroke → 14T pinions → both wings sweep 93° into the grooves.</span>
-      <span class="go">Run the stow →</span>
-    </a>
-    <a class="explore-card" href="flight.html">
-      <span class="k">Simulation</span><span class="t">Flight lab</span>
-      <span class="d">Fly the concept in-browser: tilt-rotor VTOL, WASD to move, morph the wing camber mid-flight, drop a ration crate. Illustrative only, not flight-test data.</span>
-      <span class="go">Launch the simulation →</span>
-    </a>
-    <a class="explore-card feature" href="proposals.html">
-      <span class="k">Proposals · new</span><span class="t">Funding &amp; school process</span>
-      <span class="d">Open, upcoming and closed grants with exact conditions, the $650 budget, the timeline, and a checklist for Ms. Mezo.</span>
-      <span class="go">View proposals →</span>
-    </a>
-  </div>
-</section>
+  <section class="panel" data-panel="print" data-align="left" data-view="Print layout" data-title="Printability, no-support verification">
+    <div class="copy">
+      <p class="eyebrow reveal">Note 2 · manufacture</p>
+      <h2 class="headline reveal">Every part support-free.</h2>
+      <p class="body reveal">34 pieces, each verified to print flat on an Ultimaker 3 or S5 with zero supports.</p>
+      <p class="note reveal"><span>0 supports</span><span>≈ 49 h</span><span>443 g PLA</span></p>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="N1_Nose" data-view="Item 01 · nose" data-title="Item 01 — N1 nose cone">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 01 · N1 nose</p>
+      <h2 class="headline reveal">Where the air starts.</h2>
+      <p class="body reveal">Forward module, mated on a 0.15 mm joint band with a 45° taper behind it.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>60.0 × 53.0 × 44.2 mm</dd></div>
+        <div><dt>Volume</dt><dd>7.15 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="W_Wing_Center" data-view="Item 03 · wing centre" data-title="Item 03 — W wing centre module">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 03 · W wing centre</p>
+      <h2 class="headline reveal">The spar is the wing.</h2>
+      <p class="body reveal">Carries the 4 mm carbon spar bore; GPS dome moulded in. The longest wing print.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>89.7 × 85.4 × 72.5 mm</dd></div>
+        <div><dt>Volume</dt><dd>34.43 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Right_Outer_Aileron" data-view="Item 15 · aileron" data-title="Item 15 — right outer aileron">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 15 · right outer aileron</p>
+      <h2 class="headline reveal">The tip that steers.</h2>
+      <p class="body reveal">Outermost strip of the continuous trailing-edge hinge, 5.1 mm thin.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>24.4 × 64.0 × 5.1 mm</dd></div>
+        <div><dt>Volume</dt><dd>3.08 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Front_Right_Arm_Upper" data-view="Item 22 · arm" data-title="Item 22 — front right arm, upper half">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 22 · front right arm, upper</p>
+      <h2 class="headline reveal">Half an arm, whole pod.</h2>
+      <p class="body reveal">Splits at its mid-plane with the vectoring pod built in; diamond wire channel inside.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>85.1 × 113.8 × 21.0 mm</dd></div>
+        <div><dt>Volume</dt><dd>11.17 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Payload_Door" data-view="Item 07 · door" data-title="Item 07 — payload drop door">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 07 · payload door</p>
+      <h2 class="headline reveal">The reason it flies.</h2>
+      <p class="body reveal">Ventral door, turn-button latch, hinge knuckles sized to print unsupported.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>15.8 × 22.0 × 4.7 mm</dd></div>
+        <div><dt>Volume</dt><dd>0.54 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="R2_Tail_VTail" data-view="Item 05 · tail" data-title="Item 05 — R2 tail and V-tail">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 05 · R2 tail + V-tail</p>
+      <h2 class="headline reveal">One piece to the fin tips.</h2>
+      <p class="body reveal">Tail cone, fairing and V-tail as one print; the pusher mounts off the nacelle tip.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>101.7 × 144.4 × 96.3 mm</dd></div>
+        <div><dt>Volume</dt><dd>34.24 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="component" data-part="Rear_Pusher_Prop" data-view="Item 34 · pusher" data-title="Item 34 — rear pusher propeller">
+    <div class="copy">
+      <p class="eyebrow reveal">Item 34 · rear pusher prop</p>
+      <h2 class="headline reveal">Cruise comes from behind.</h2>
+      <p class="body reveal">A printed mock-up in the V10 pack — flight hardware is its own pass.</p>
+      <dl class="comp-specs reveal">
+        <div><dt>Envelope</dt><dd>90.0 mm disc</dd></div>
+        <div><dt>Volume</dt><dd>1.64 cm³</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="specs" data-align="center" data-view="Data list" data-title="V10 data list">
+    <div class="copy">
+      <p class="eyebrow reveal">STY-V10-BOM · data list</p>
+      <h2 class="headline reveal">Built in sections. Refined in the open.</h2>
+      <dl class="specs reveal">
+        <div><dt>Length</dt><dd>424 mm</dd></div>
+        <div><dt>Span</dt><dd>609 mm</dd></div>
+        <div><dt>Height</dt><dd>111 mm</dd></div>
+        <div><dt>Parts</dt><dd>34</dd></div>
+        <div><dt>Supports</dt><dd>0</dd></div>
+        <div><dt>Print time</dt><dd>≈ 49 h</dd></div>
+        <div><dt>Material</dt><dd>443 g PLA</dd></div>
+        <div><dt>Printers</dt><dd>UM3 · S5</dd></div>
+      </dl>
+      <p class="status reveal">Research concept · V10 is display-grade · flight hardware is a separate pass.</p>
+      <p class="cta reveal"><a href="#story" data-scroll-top>Return to sheet 01</a></p>
+    </div>
+  </section>
+
 </main>
 
-<footer class="site-footer">
-  <div class="inner">
-    <div>
-      <b>STEADY</b> is a student-led engineering research concept at Metea Valley High School exploring a morphing-wing UAV for search-and-rescue support. It is not a certified or operational rescue aircraft.<br>
-      Faculty sponsor: Ms. Mezo, teacher at Metea Valley High School. Contact the faculty sponsor through Metea Valley High School.<br>
-      <span class="rv">Last reviewed: December 3, 2026 · Verify before applying</span>
-    </div>
-    <nav aria-label="Footer">
-      <a href="research.html">Research</a>
-      <a href="log.html">Engineering log</a>
-      <a href="anatomy.html">Anatomy</a>
-      <a href="flight.html">Flight lab</a>
-      <a href="proposals.html">Proposals</a>
-      <a href="docs/steady-concept-evaluation.pdf">Concept evaluation (PDF)</a>
-      <a href="docs/isef-research-brainstorming.pdf">First-round brainstorm (PDF)</a>
-    </nav>
-    <div>All grant applications and school approvals remain the responsibility of the relevant students, teacher and school. No grant is guaranteed. No application has been submitted and no award has been received. 3D renders are conceptual; dimensions are design targets.</div>
-  </div>
-</footer>
+<div class="callouts" id="callouts" aria-hidden="true"></div>
+</div>
+
 
 <div id="errTrap" role="alert"></div>
 
 <script src="assets/js/site.js"></script>
-<script src="assets/js/engine.js"></script>
-<script src="assets/js/models.js"></script>
-<script src="assets/js/drone.js"></script>
-<script src="assets/js/home.js"></script>
-<script src="assets/js/infographics.js"></script>
-<script src="assets/js/streaks.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/home-deadlines.js"></script>
 </body>
 </html>
